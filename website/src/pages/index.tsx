@@ -18,19 +18,16 @@ generate(
 
 const features = [
   {
-    title: 'Generate',
-    text: 'Create schematics from text descriptions with your preferred AI provider.',
-    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3.75h7l4 4v12.5H7z"/><path d="M14 3.75v4h4M10 13h5M10 16h5"/><path d="m5 7-1.5 1.5L5 10"/></svg>,
+    title: 'AI Generation',
+    text: 'Generate circuit schematics from natural-language descriptions.',
   },
   {
-    title: 'Render',
-    text: 'Automatically place components and route wires from netlists, entirely offline.',
-    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h4a3 3 0 0 1 3 3v2a3 3 0 0 0 3 3h2M5 8v8"/><circle cx="5" cy="18" r="2"/></svg>,
+    title: 'Automatic Routing',
+    text: 'Place components and route wires from netlists automatically.',
   },
   {
-    title: 'Integrate',
-    text: 'Use Python or the CLI and export to SVG, PNG, or PDF.',
-    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M14 5l-4 14"/></svg>,
+    title: 'Python & CLI',
+    text: 'Generate, render, and export schematics from code or your terminal.',
   },
 ];
 
@@ -52,7 +49,7 @@ export default function Home(): ReactNode {
 
   return (
     <Layout
-      title="Circuit schematics from text or netlists"
+      title="CircuitGen"
       description="CircuitGen is a Python library and CLI for generating circuit schematics from text descriptions or netlists.">
       <main className={styles.main}>
         <section className={styles.hero}>
@@ -82,7 +79,6 @@ export default function Home(): ReactNode {
         <section className={styles.features} aria-label="What CircuitGen does">
           {features.map((feature) => (
             <article className={styles.feature} key={feature.title}>
-              <span className={styles.featureIcon}>{feature.icon}</span>
               <h2>{feature.title}</h2>
               <p>{feature.text}</p>
             </article>

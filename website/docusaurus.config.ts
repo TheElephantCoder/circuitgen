@@ -20,7 +20,18 @@ const githubDark: PrismTheme = {
 const config: Config = {
   title: 'CircuitGen',
   tagline: 'Generate circuit schematics from text descriptions or netlists.',
-  favicon: 'img/favicon.svg',
+  favicon: 'img/favicon.ico',
+  headTags: [
+    {
+      tagName: 'link',
+      attributes: {
+        rel: 'icon',
+        type: 'image/png',
+        sizes: '96x96',
+        href: '/circuitgen/img/favicon.png',
+      },
+    },
+  ],
   url: 'https://git-ishaan-kumar.github.io',
   baseUrl: '/circuitgen/',
   organizationName: 'git-ishaan-kumar',
