@@ -111,8 +111,10 @@
 }
 
 .circuitgen-github {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  line-height: 1;
   padding: 0 0.5rem;
 }
 
@@ -270,17 +272,23 @@
   color: #a5d6ff;
 }
 
-.markdown a:not(.button),
-.theme-doc-markdown a:not(.pagination-nav__link),
-.docs-tldr a {
+main article a:not(.button):not(.pagination-nav__link) {
   color: #0969da;
   text-decoration: underline;
   text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.08em;
 }
 
-[data-theme='dark'] .markdown a:not(.button),
-[data-theme='dark'] .theme-doc-markdown a:not(.pagination-nav__link),
-[data-theme='dark'] .docs-tldr a {
+[data-theme='dark'] main article a:not(.button):not(.pagination-nav__link) {
+  color: #58a6ff;
+}
+
+main article a:not(.button):not(.pagination-nav__link):hover {
+  color: #0550ae;
+  text-decoration-thickness: 0.12em;
+}
+
+[data-theme='dark'] main article a:not(.button):not(.pagination-nav__link):hover {
   color: #79c0ff;
 }
 
@@ -483,4 +491,42 @@
   .customization-preview-grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (min-width: 997px) {
+  body:has(.api-reference) main.container--fluid > .row > .col.col--2:has(.table-of-contents) {
+    flex: 0 0 18%;
+    max-width: 18%;
+  }
+}
+
+.api-reference table:has(th:nth-child(4)) {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.api-reference table:has(th:nth-child(4)) th:nth-child(1) {
+  width: 15%;
+}
+
+.api-reference table:has(th:nth-child(4)) th:nth-child(2) {
+  width: 17%;
+}
+
+.api-reference table:has(th:nth-child(4)) th:nth-child(3) {
+  width: 13%;
+}
+
+.api-reference table:has(th:nth-child(4)) th:nth-child(4) {
+  width: 55%;
+}
+
+.api-reference table:has(th:nth-child(4)) td {
+  overflow-wrap: anywhere;
+}
+
+body:has(.api-reference) .table-of-contents code {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
