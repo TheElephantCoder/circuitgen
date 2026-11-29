@@ -611,9 +611,10 @@ def _route_model_base(model: CircuitModel, placement: Placement | None = None) -
             # placement gets a chance before SVG generation.
             _crossover_hop_geometry(candidate, _crossover_map(candidate))
             complete_wiring.append(candidate)
-            # A fully verified drawing is more useful than spending another
-            # full maze search to compare small wire-length differences.
-            break
+            # Small circuits can afford a second wire order; it often removes
+            # a crossing or a long detour without changing any component.
+            if len(model.components) > 8:
+                break
         except RoutingError as error:
             errors.append('all-wire: ' + str(error))
     # Try fanout-first and span-first orders only when local and interface
@@ -656,7 +657,7 @@ def route_model(model: CircuitModel, placement: Placement | None = None,
     last_error = None
 
     candidates = list(layout_candidates(model, original))
-    budget = 5 if optimize else 3
+    budget = 6 if optimize else 4
     for index, candidate in enumerate(candidates[:budget]):
         scales = (1.0, 1.25, 1.5, 2.5) if index == 0 else (1.0, 1.25)
         for scale in scales:
@@ -689,9 +690,10 @@ def route_model(model: CircuitModel, placement: Placement | None = None,
                     except RoutingError as error:
                         last_error = error
         raise RoutingError(f'No verified layout after routing and spacing retries: {last_error}')
-    if optimize:
+    if optimize or 4 <= len(model.components) <= 8:
         from .optimization import choose_better_layout
-        return choose_better_layout(model, best, _route_model_base)
+        return choose_better_layout(model, best, _route_model_base,
+                                    max_trials=4 if optimize else 2)
     return best
 
 

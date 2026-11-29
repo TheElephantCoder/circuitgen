@@ -250,6 +250,20 @@ def _one_island(model: CircuitModel, group: tuple[str, ...],
 
 # RECOGNIZABLE CIRCUIT MOTIFS
 
+def _has_serial_neighbor(model: CircuitModel, cid: str) -> bool:
+    for refs in model.nets.values():
+        if len(refs) != 2:
+            continue
+        owners = [ref.split('.', 1)[0] for ref in refs]
+        if cid not in owners:
+            continue
+        other = owners[1] if owners[0] == cid else owners[0]
+        if (other != cid and len(model.symbols[other].pins) == 2
+                and model.components[other].kind not in SOURCE_KINDS):
+            return True
+    return False
+
+
 def _place_at(model: CircuitModel, cid: str, x: float, y: float,
               rotation: int = 0, mirror: bool = False,
               side_label: bool = False) -> SymbolPlacement:
@@ -258,6 +272,15 @@ def _place_at(model: CircuitModel, cid: str, x: float, y: float,
     hw, hh, title_y, value_y = _geometry(symbol, comp, rotation, mirror)
     title_x = value_x = 0.0
     anchor = 'middle'
+    if (len(symbol.pins) == 2 and rotation in (90, 270) and not side_label
+            and any(len(spec.pins) >= 3 for spec in model.symbols.values())
+            and _has_serial_neighbor(model, cid)):
+        # A label above or below a vertical two-pin symbol sits in the wire
+        # corridor between aligned terminals. Keep both labels beside it.
+        title_x = value_x = 2.3
+        anchor = 'start'
+        width = max(label_width(cid, 17, 10.5), label_width(comp.value, 13, 7.8))
+        hw = max(hw, title_x + width / GRID_PX + 1.0)
     if side_label:
         anchor = 'start'
         if len(symbol.pins) > 2:
@@ -490,16 +513,22 @@ def _ic_neighborhood_placement(model: CircuitModel) -> Placement | None:
 
     groups = collections.defaultdict(list)
     for cid, (side, depth, preferred_y, near_pin, net) in assignments.items():
-        # Horizontal two-pin parts are easiest to connect and keep their text clear.
         mirror = False
         if len(model.symbols[cid].pins) == 2 and near_pin in ('a', 'b'):
             mirror = (near_pin == 'b') if side == 'right' else (near_pin == 'a') if side == 'left' else False
-        part = _place_at(model, cid, 0, 0, mirror=mirror)
+        rotation = 0
+        if side in ('top', 'bottom') and len(model.symbols[cid].pins) == 2 and near_pin:
+            upright = pin_positions(model.symbols[cid], rotation=90)
+            if near_pin in upright:
+                faces_center = upright[near_pin][1] > 0
+                rotation = 90 if faces_center == (side == 'top') else 270
+        part = _place_at(model, cid, 0, 0, rotation=rotation, mirror=mirror)
         groups[(side, depth)].append((preferred_y, cid, part, mirror))
 
     items = {ic: center}
     side_width = {'left': center.half_width, 'right': center.half_width,
                   'top': center.half_width, 'bottom': center.half_width}
+    side_height = {'top': center.half_height, 'bottom': center.half_height}
     max_layer = max((depth for side, depth in groups), default=1)
     for depth in range(1, max_layer + 1):
         for side in ('left', 'right', 'top', 'bottom'):
@@ -534,20 +563,29 @@ def _ic_neighborhood_placement(model: CircuitModel) -> Placement | None:
             else:
                 # Top/bottom pin groups are laid out horizontally.
                 max_half_h = max(p.half_height for p in sizes)
-                offset = center.half_height + 8 + depth*10 + max_half_h
+                offset = side_height[side] + (2.0 if depth == 1 else 1.0) + max_half_h
                 y = -offset if side == 'top' else offset
+                side_height[side] = offset + max_half_h
                 gap = 4.0
                 widths = [p.half_width for p in sizes]
                 total = sum(2*w for w in widths) + (len(batch)-1)*gap
                 cursor = -total/2
                 for (_, cid, part, mirror), w in zip(batch, widths):
                     x = cursor + w
-                    items[cid] = _place_at(model, cid, x, y, mirror=mirror)
+                    items[cid] = _place_at(model, cid, x, y,
+                                           rotation=part.rotation, mirror=mirror)
                     cursor += 2*w + gap
 
-    # Sources are traditionally left of the circuitry, outside passive parts.
-    for index, cid in enumerate(sorted(sources)):
-        x = -side_width['left'] - 5.5 - _place_at(model, cid, 0, 0, side_label=True).half_width
+    # Align independent sources with the IC pins they feed. This keeps supply
+    # leads from running past unrelated signal inputs.
+    def source_order(cid):
+        linked = [center.pin_positions[pin][1]
+                  for pin, net in ic_part.pins.items()
+                  if net in model.components[cid].pins.values()]
+        return (sum(linked) / len(linked) if linked else 0, cid)
+
+    for index, cid in enumerate(sorted(sources, key=source_order)):
+        x = -side_width['left'] - 3.0 - _place_at(model, cid, 0, 0, side_label=True).half_width
         y = (index - (len(sources)-1)/2)*14
         items[cid] = _place_at(model, cid, x, y, side_label=True)
 
@@ -1092,6 +1130,135 @@ def _compact_around_primary(model: CircuitModel, placement: Placement) -> Placem
     return dataclasses.replace(placement, symbols=items)
 
 
+def _three_part_loop(model: CircuitModel) -> Placement | None:
+    """Place a simple three-part closed path as a rectangular circuit."""
+    if len(model.components) != 3 or len(model.nets) != 3:
+        return None
+    sources = [cid for cid, comp in model.components.items()
+               if comp.kind in SOURCE_KINDS and {'p', 'n'} <= comp.pins.keys()]
+    if len(sources) != 1 or any(len(refs) != 2 for refs in model.nets.values()):
+        return None
+    source = sources[0]
+    upper_net = model.components[source].pins['p']
+    lower_net = model.components[source].pins['n']
+    first_ref = next((ref for ref in model.nets[upper_net]
+                      if not ref.startswith(source + '.')), None)
+    second_ref = next((ref for ref in model.nets[lower_net]
+                       if not ref.startswith(source + '.')), None)
+    if not first_ref or not second_ref:
+        return None
+    first, first_pin = first_ref.split('.', 1)
+    second, second_pin = second_ref.split('.', 1)
+    if first == second or any(len(model.symbols[cid].pins) != 2
+                              for cid in (first, second)):
+        return None
+    shared = set(model.components[first].pins.values()) & set(model.components[second].pins.values())
+    if len(shared) != 1 or upper_net in shared or lower_net in shared:
+        return None
+    source_item = _place_at(model, source, 0, 0, side_label=True)
+    first_mirror = first_pin == model.symbols[first].pin_names[1]
+    first_item = _place_at(model, first, 0, 0, mirror=first_mirror)
+    second_item = _place_at(model, second, 0, 0, rotation=90)
+    second_rotation = 90 if second_item.pin_positions[second_pin][1] > 0 else 270
+    first_x = source_item.half_width + first_item.half_width + 1.5
+    second_x = first_x + first_item.half_width + second_item.half_width + 1.5
+    items = {
+        source: source_item,
+        first: _place_at(model, first, first_x,
+                         source_item.pin_positions['p'][1], mirror=first_mirror),
+        second: _place_at(model, second, second_x, 0, rotation=second_rotation),
+    }
+    if any(not _has_space(item, {key: other for key, other in items.items()
+                                 if key != cid}, gap=0.25)
+           for cid, item in items.items()):
+        return None
+    return Placement(items, (tuple(items),), (tuple(items),))
+
+
+def _vertical_load_candidate(model: CircuitModel, placement: Placement) -> Placement | None:
+    anchors = [cid for cid, spec in model.symbols.items() if len(spec.pins) >= 3]
+    if len(anchors) != 1:
+        return None
+    host = anchors[0]
+    center = placement.symbols[host]
+    right_nets = {model.components[host].pins[pin]
+                  for pin, (x, _) in center.pin_positions.items()
+                  if x > center.x + model.symbols[host].half_width}
+    return_nets = {model.components[cid].pins['n']
+                   for cid, comp in model.components.items()
+                   if comp.kind in SOURCE_KINDS and 'n' in comp.pins}
+    for cid in sorted(model.components):
+        comp = model.components[cid]
+        if len(model.symbols[cid].pins) != 2 or comp.kind in SOURCE_KINDS:
+            continue
+        if not (set(comp.pins.values()) & right_nets and
+                set(comp.pins.values()) & return_nets):
+            continue
+        item = placement.symbols[cid]
+        if item.rotation in (90, 270):
+            continue
+        others = {key: other for key, other in placement.symbols.items() if key != cid}
+        for dy in (0, 2, -2, 4, -4):
+            turned = _place_at(model, cid, item.x, item.y + dy, rotation=90)
+            if _has_space(turned, others, gap=0.25):
+                return dataclasses.replace(placement,
+                                           symbols=placement.symbols | {cid: turned})
+    return None
+
+
+def _source_under_branch(model: CircuitModel, placement: Placement) -> Placement | None:
+    sources = [cid for cid, comp in model.components.items() if comp.kind in SOURCE_KINDS]
+    anchors = [cid for cid, spec in model.symbols.items() if len(spec.pins) >= 3]
+    if len(sources) != 1 or len(anchors) != 1:
+        return None
+    source = placement.symbols[sources[0]]
+    anchor = placement.symbols[anchors[0]]
+    source_nets = set(model.components[sources[0]].pins.values())
+    left = [item for cid, item in placement.symbols.items()
+            if cid not in sources and cid not in anchors and item.x < anchor.x
+            and source_nets.intersection(model.components[cid].pins.values())]
+    if not left:
+        return None
+    nearest = min(left, key=lambda item: (item.x, item.y, item.cid))
+    proposed = _translated(source, nearest.x,
+                           nearest.y + nearest.half_height + source.half_height + 1)
+    if _has_space(proposed, {cid: item for cid, item in placement.symbols.items()
+                             if cid != sources[0]}, gap=0.25):
+        return dataclasses.replace(placement,
+                                   symbols=placement.symbols | {sources[0]: proposed})
+    return None
+
+
+def _align_connected_pair(model: CircuitModel, placement: Placement) -> Placement | None:
+    for net in sorted(model.nets):
+        refs = model.nets[net]
+        if len(refs) != 2:
+            continue
+        first_ref, second_ref = sorted(refs)
+        first, first_pin = first_ref.split('.', 1)
+        second, second_pin = second_ref.split('.', 1)
+        if first == second or any(len(model.symbols[cid].pins) != 2
+                                  or model.components[cid].kind in SOURCE_KINDS
+                                  for cid in (first, second)):
+            continue
+        a, b = placement.symbols[first], placement.symbols[second]
+        if a.rotation not in (0, 90, 180, 270) or a.rotation != b.rotation:
+            continue
+        axis = 0 if a.rotation in (90, 270) else 1
+        distance = a.pin_positions[first_pin][axis] - b.pin_positions[second_pin][axis]
+        if not 0.01 < abs(distance) <= 1.5:
+            continue
+        x = b.x + distance if axis == 0 else b.x
+        y = b.y + distance if axis == 1 else b.y
+        moved = _translated(b, x, y)
+        if (abs(moved.pin_positions[second_pin][axis] - a.pin_positions[first_pin][axis]) < 1e-6
+                and _has_space(moved, {cid: item for cid, item in placement.symbols.items()
+                                       if cid != second}, gap=0.25)):
+            return dataclasses.replace(placement,
+                                       symbols=placement.symbols | {second: moved})
+    return None
+
+
 def layout_candidates(model: CircuitModel, baseline: Placement):
     """Yield alternative deterministic layouts for any recognized netlist.
 
@@ -1102,7 +1269,10 @@ def layout_candidates(model: CircuitModel, baseline: Placement):
     if len(model.components) < 2:
         return
     seen = {tuple((cid, p.x, p.y) for cid, p in sorted(baseline.symbols.items()))}
+    loop = _three_part_loop(model)
     compact = _compact_channels(baseline)
+    aligned = _align_connected_pair(model, compact or baseline)
+    nearby_source = _source_under_branch(model, compact or baseline)
     alternatives = () if len(model.components) > 18 else (
         _relax_connections(model, baseline, 2),
         _compact_around_primary(model, baseline),
@@ -1110,8 +1280,11 @@ def layout_candidates(model: CircuitModel, baseline: Placement):
         _scale_centers(baseline, 1.0, .86),
         _scale_centers(baseline, .90, .90),
     )
-    for candidate in (compact, _reflect_centers(baseline, 'x'),
-                      _reflect_centers(baseline, 'y'), *alternatives):
+    # A compact or connection-aware placement is more useful than reflecting
+    # the entire drawing. Reflections remain available as later recovery paths.
+    for candidate in (loop, compact, aligned, nearby_source, *alternatives,
+                      _reflect_centers(baseline, 'x'),
+                      _reflect_centers(baseline, 'y')):
         if candidate is None:
             continue
         fingerprint = tuple((cid, p.x, p.y) for cid, p in sorted(candidate.symbols.items()))

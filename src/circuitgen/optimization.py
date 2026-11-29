@@ -54,7 +54,7 @@ def assess_layout(routed: RoutedCircuit) -> LayoutQuality:
     bottom = max(y for x, y in all_points)
     area = (right-left)*(bottom-top)
     count = len(routed.labels)
-    score = length + 1.75*bends + 0.08*area + 30*count + 34*_crossover_count(routed)
+    score = length + 3.0*bends + 0.08*area + 30*count + 34*_crossover_count(routed)
     return LayoutQuality(round(length, 4), bends, round(area, 4), count,
                          round(score, 4))
 
@@ -130,4 +130,15 @@ def choose_better_layout(model: CircuitModel,
         score = assess_layout(trial).score
         if score < best_score - 0.01:
             best, best_score = trial, score
+    from .placement import _vertical_load_candidate
+    vertical = _vertical_load_candidate(model, best.placement)
+    if vertical is not None:
+        try:
+            trial = route_fn(model, vertical)
+        except RoutingError:
+            pass
+        else:
+            score = assess_layout(trial).score
+            if score < best_score - 0.01:
+                best = trial
     return best
