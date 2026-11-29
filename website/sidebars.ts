@@ -4,7 +4,7 @@ const sidebars: SidebarsConfig = {
   docs: [
     'getting-started',
     'python',
-    'cli',
+    'command-line',
     'providers',
     'netlists',
     'components',
