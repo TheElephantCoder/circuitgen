@@ -75,9 +75,10 @@ circuit
 from circuitgen import generate
 
 generate(
-    "A 9 V battery connected in series with a 470 Ω resistor and a red LED.",
-    provider="gemini",
-    model="gemini-3.5-flash-lite",
+    "A 9 V battery connected in series with a 360 Ω resistor and a red LED.",
+    provider="YOUR_PROVIDER",  # Replace with your provider.
+    model="YOUR_MODEL_ID",     # Replace with a model available to your key.
+    api_key="YOUR_API_KEY",    # Replace with your provider's API key.
     output="circuit.svg"
 )
 ```

@@ -64,16 +64,17 @@ circuit generate "A 9 V battery connected to a red LED through a 360 Ω resistor
 </TabItem>
 <TabItem value="python" label="Python">
 
-Pass the description to `generate()`. Replace both placeholders with your provider ID and a model available to your account:
+Pass the description to `generate()`. Set your provider's API key in an environment variable, then replace both placeholders with a provider ID and model available to your account:
 
 ```python
 from circuitgen import generate
 
-result = generate(
-    "A 9 V battery connected to a red LED through a 360 Ω resistor.",
-    provider="YOUR_PROVIDER",  # Replace with your provider ID, such as "gemini".
+generate(
+    "A 9 V battery connected in series with a 360 Ω resistor and a red LED.",
+    provider="YOUR_PROVIDER",  # Replace with your provider.
     model="YOUR_MODEL_ID",     # Replace with a model available to your key.
-    output="led.svg",
+    api_key="YOUR_API_KEY",    # Replace with your provider's API key.
+    output="led.svg"
 )
 ```
 

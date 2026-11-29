@@ -36,7 +36,13 @@ else:
     print(check.errors)
 ```
 
-The returned `ValidationResult` has `valid` and `errors` fields. Its `electrical_report` shows the electrical checks that ran. Validation does not simulate the circuit or guarantee electrical safety.
+The returned `ValidationResult` includes:
+
+- `valid`: whether structural validation passed.
+- `errors`: structural problems found, if any.
+- `electrical_report`: the electrical checks that ran.
+
+Validation does not simulate the circuit or guarantee electrical safety.
 
 ## Generate schematics from netlists with `from_netlist()`
 
@@ -49,9 +55,15 @@ result = from_netlist(netlist, output="led.svg")
 print(result.output_path)
 ```
 
-If you omit `output`, it saves **`circuit.svg` in the current working directory**. SVG is the default format. A `.png` or `.pdf` filename selects that format; you can also set `output_format="png"` or `output_format="pdf"` explicitly. The input dictionary is left unchanged.
+By default, `from_netlist()` saves `circuit.svg` in the current working directory. You can change the output with:
 
-<div className="docs-schematic">
+- `output="path/to/file.svg"` to choose a filename or directory.
+- The filename extension (`.svg`, `.png`, or `.pdf`) to choose the format.
+- `output_format="png"` or `output_format="pdf"` to choose the format explicitly.
+
+The input dictionary is left unchanged.
+
+<div className="docs-schematic docs-schematic--compact">
   <img className="docs-schematic--dark" src={useBaseUrl('/img/led-dark.svg')} alt="Rendered LED circuit" />
   <img className="docs-schematic--light" src={useBaseUrl('/img/led-light.svg')} alt="Rendered LED circuit" />
 </div>
@@ -62,19 +74,60 @@ Use `generate()` when you want to describe a circuit in words. The provider crea
 
 ### Set up your key
 
-For example, with Gemini, set `GEMINI_API_KEY` in the terminal before running your Python script. Replace the placeholder with your own key:
+Choose one of these options to provide your API key. Use the environment variable named for your provider (see [AI Providers](./providers.md)), or pass the key to `generate()` with `api_key=`. CircuitGen does not read keys saved in CLI Settings. Avoid putting real keys directly in source code.
+
+### Option 1: Set an environment variable in your shell
+
+Set the provider's environment variable before starting Python:
 
 ```sh
 # macOS or Linux
-export GEMINI_API_KEY="YOUR_API_KEY"
+export YOUR_PROVIDER_API_KEY="YOUR_API_KEY"
 ```
 
 ```powershell
 # PowerShell
-$env:GEMINI_API_KEY = "YOUR_API_KEY"
+$env:YOUR_PROVIDER_API_KEY = "YOUR_API_KEY"
 ```
 
-Other providers use their own environment variable names, listed on the [AI Providers](./providers.md) page. If you saved a key through the interactive CLI's Settings, Python can also read it from the system's secure credential store. An environment variable takes priority over a stored key. Public `generate()` has no `api_key` parameter; keep keys out of source files.
+### Option 2: Load a `.env` file
+
+Use a package such as `python-dotenv` to load the file. CircuitGen does not read `.env` files itself. Install `python-dotenv`, then load the file before calling `generate()`:
+
+```sh
+python -m pip install python-dotenv
+```
+
+```dotenv
+YOUR_PROVIDER_API_KEY=your-key-here
+```
+
+```python
+import os
+from dotenv import load_dotenv
+from circuitgen import generate
+
+load_dotenv()
+result = generate(
+    "A battery powering an LED through a resistor.",
+    provider="YOUR_PROVIDER",
+    model="YOUR_MODEL_ID",
+    api_key=os.environ["YOUR_PROVIDER_API_KEY"],
+)
+```
+
+### Option 3: Pass the key to `generate()`
+
+Use this when your application gets the key from a secret manager or another secure source:
+
+```python
+result = generate(
+    "A battery powering an LED through a resistor.",
+    provider="YOUR_PROVIDER",
+    model="YOUR_MODEL_ID",
+    api_key=api_key,
+)
+```
 
 ### Choose a provider and model
 
@@ -84,17 +137,25 @@ Pass both `provider` and `model` when you want a specific combination. The model
 from circuitgen import generate
 
 result = generate(
-    "A 9 V battery powering a red LED through a 360 Ω resistor.",
-    provider="gemini",
-    model="YOUR_MODEL_ID",
-    output="generated.svg",
+    "A 9 V battery connected in series with a 360 Ω resistor and a red LED.",
+    provider="YOUR_PROVIDER",  # Replace with your provider.
+    model="YOUR_MODEL_ID",     # Replace with a model available to your key.
+    api_key="YOUR_API_KEY",    # Replace with your provider's API key.
+    output="led.svg"
 )
 print(result.output_path)
 ```
 
-Replace `YOUR_MODEL_ID` with a model your account can use. If you omit `provider`, Python uses Gemini. If you omit `model`, it uses the built-in default for the selected provider, which may differ from a model saved in CLI Settings.
+Replace the provider and model placeholders with values your account can use, and provide that provider's API key using one of the options above. `provider` and `model` are required; CircuitGen does not choose either automatically. A model or key saved in CLI Settings is not used by the Python library.
 
-Like `from_netlist()`, `generate()` saves **`circuit.svg` in the current working directory** when `output` is omitted. The output filename or `output_format` selects SVG, PNG, or PDF. Its request timeout defaults to **120 seconds**; `retry_transient`, `allow_model_fallback`, and `clarify` are off by default. Review generated values and connections before using a design.
+`generate()` uses these defaults:
+
+- **Output:** `circuit.svg` in the current working directory. Set `output="path/to/file.svg"` to choose another path.
+- **Format:** SVG. Choose PNG or PDF with the filename extension or `output_format`.
+- **Timeout:** 120 seconds. Set `timeout=60` to use 60 seconds, for example.
+- **Retries and clarifications:** both off. Turn them on with `retry_transient=True` or `clarify=True`.
+
+Review generated values and connections before using a design.
 
 ## Work with `CircuitResult`
 
@@ -109,7 +170,10 @@ Like `from_netlist()`, `generate()` saves **`circuit.svg` in the current working
 | `output_format` | The selected format: `svg`, `png`, or `pdf`. |
 | `electrical_report` | The electrical checks performed on the circuit. |
 
-For another file format, call `save()` with a filename. `encode()` gives you the content directly: SVG as text, or PNG/PDF as bytes.
+Use these methods to work with the result:
+
+- `save(path)`: save the schematic to a file. The extension selects SVG, PNG, or PDF.
+- `encode(format)`: return the content directly, as SVG text or PNG/PDF bytes.
 
 ```python
 result.save("led.pdf")
@@ -118,7 +182,7 @@ pdf_bytes = result.encode("pdf")
 
 To avoid writing the initial file, pass `output=None` to `generate()` or `from_netlist()`. You can save the returned result later. If `from_netlist()` cannot render an input, it raises `NetlistRenderError`; its `netlist` attribute keeps the supplied input.
 
-## Render schematics in memory with `render()`
+## Render schematics with `render()`
 
 Use `render()` when you only need the finished image content, without a file or a `CircuitResult`. It accepts a netlist dictionary or a validated `CircuitModel`.
 
@@ -129,4 +193,10 @@ svg_text = render(netlist)                        # SVG text by default
 png_bytes = render(netlist, output_format="png")  # Image bytes
 ```
 
-`render()` also supports PDF bytes. For appearance changes, pass a `SchematicStyle`; `optimize=True` enables optional layout optimization. See [Customization](./customization.md) for styling and the [API Reference](/api) for the full parameter list.
+`render()` also supports PDF bytes. Optional parameters include:
+
+- `output_format`: choose `svg`, `png`, or `pdf`; defaults to SVG.
+- `style`: pass a `SchematicStyle` to customize appearance.
+- `optimize=True`: enable optional layout optimization.
+
+See [Customization](./customization.md) for styling and the [API Reference](/api) for the full parameter list.

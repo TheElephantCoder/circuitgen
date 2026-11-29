@@ -154,6 +154,15 @@
   max-width: 680px;
 }
 
+.docs-schematic--compact {
+  margin-block: 0.5rem 1rem;
+}
+
+.docs-schematic--compact img {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
 .docs-schematic .docs-schematic--light,
 [data-theme='light'] .docs-schematic .docs-schematic--dark {
   display: none;
