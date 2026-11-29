@@ -12,6 +12,9 @@ from textual.widgets import Header, Static
 
 from ..widgets import MenuItem, SelectableMenu
 
+DOCUMENTATION_URL = "https://git-ishaan-kumar.github.io/circuitgen/"
+REPOSITORY_URL = "https://github.com/git-ishaan-kumar/circuitgen"
+
 
 LED_NETLIST = {
     "components": [
@@ -68,7 +71,7 @@ TOPICS = [
     MenuItem("shortcuts", "Keyboard shortcuts", "Move, edit, and quit"),
     MenuItem("examples", "Examples", "Copy or use a circuit description"),
     MenuItem("trouble", "Troubleshooting", "Fix common problems"),
-    MenuItem("docs", "Documentation", "README and project repository"),
+    MenuItem("docs", "Documentation", "Hosted docs and GitHub repository"),
 ]
 
 
@@ -131,9 +134,9 @@ class HelpScreen(Screen[None]):
             label, advice = TROUBLESHOOTING[topic.split(":", 1)[1]]
             return label, advice, [back]
         return "Documentation", (
-            "The README has installation steps, Python examples, and supported formats.\n"
-            "The project repository is on GitHub."
-        ), [MenuItem("repository", "Open project on GitHub", ""), back]
+            "Browse the hosted documentation or open the project repository on GitHub."
+        ), [MenuItem("docs-site", "Open hosted documentation", "Guides and API reference"),
+            MenuItem("repository", "Open project on GitHub", "Source code and project files"), back]
 
     def compose(self) -> ComposeResult:
         title, body, items = self._content()
@@ -179,8 +182,9 @@ class HelpScreen(Screen[None]):
             else:
                 from .generate import GenerateScreen
                 self.app.push_screen(GenerateScreen(description=EXAMPLES[name][1]))
-        elif key == "repository":
-            if not webbrowser.open("https://github.com/git-ishaan-kumar/circuitgen"):
+        elif key in {"docs-site", "repository"}:
+            url = DOCUMENTATION_URL if key == "docs-site" else REPOSITORY_URL
+            if not webbrowser.open(url):
                 self.query_one("#help-status", Static).update("Could not open a browser.")
 
     def action_back(self) -> None:
