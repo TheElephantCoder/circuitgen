@@ -13,7 +13,7 @@
 <rect x="-26.400000000000002" y="-8.64" width="52.800000000000004" height="17.28" class="symbol"/>
 </g>
 <text class="label" x="83.3" y="35.0">RESISTOR</text>
-<text class="value" x="83.3" y="130.2">10 k?</text>
+<text class="value" x="83.3" y="130.2">10 kΩ</text>
 <circle cx="35.3" cy="79.6" r="3" fill="#64748b"/>
 <text class="pin" text-anchor="end" x="24.3" y="83.1">a</text>
 <circle cx="131.3" cy="79.6" r="3" fill="#64748b"/>
