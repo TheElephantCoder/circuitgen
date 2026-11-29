@@ -10,15 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/git-ishaan-kumar/circuitgen"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-24292f?style=for-the-badge&logo=github&logoColor=white"></a>
-  <a href="https://git-ishaan-kumar.github.io/circuitgen/"><img src="https://img.shields.io/badge/Documentation-181717?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Documentation">
-  </a>
+  <a href="https://git-ishaan-kumar.github.io/circuitgen/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-181717?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
   <a href="https://pypi.org/project/circuitgen/"><img alt="PyPI" src="https://img.shields.io/badge/PyPI-3775a9?style=for-the-badge&logo=pypi&logoColor=white"></a>
-</p>
-
-<p align="center">
-  <a href="https://pypi.org/project/circuitgen/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/circuitgen?label=PyPI"></a>
-  <a href="https://pypi.org/project/circuitgen/"><img alt="Python 3.10 and newer" src="https://img.shields.io/badge/python-3.10%2B-blue"></a>
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green"></a>
 </p>
 
 
@@ -102,15 +95,9 @@ generate(
 
 Explore the documentation for installation guides, usage examples, and technical references.
 
-<a href="https://git-ishaan-kumar.github.io/circuitgen/docs/getting-started">
-  <img src="https://img.shields.io/badge/Get_Started-181717?style=for-the-badge" alt="Get Started">
-</a>
-<a href="https://git-ishaan-kumar.github.io/circuitgen/api">
-  <img src="https://img.shields.io/badge/API_Reference-181717?style=for-the-badge" alt="API Reference">
-</a>
-<a href="https://git-ishaan-kumar.github.io/circuitgen/help">
-  <img src="https://img.shields.io/badge/Help-181717?style=for-the-badge" alt="Help">
-</a>
+<a href="https://git-ishaan-kumar.github.io/circuitgen/docs/getting-started"><img alt="Get Started" src="https://img.shields.io/badge/Get_Started-181717?style=for-the-badge"></a>
+<a href="https://git-ishaan-kumar.github.io/circuitgen/api"><img alt="API Reference" src="https://img.shields.io/badge/API_Reference-181717?style=for-the-badge"></a>
+<a href="https://git-ishaan-kumar.github.io/circuitgen/help"><img alt="Help" src="https://img.shields.io/badge/Help-181717?style=for-the-badge"></a>
 
 
 
