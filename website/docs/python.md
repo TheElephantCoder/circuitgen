@@ -76,7 +76,7 @@ Use `generate()` when you want to describe a circuit in words. The provider crea
 
 ### Set up your key
 
-Choose one of these options to provide your API key. Use the environment variable named for your provider (see [AI Providers](./providers.md)), or pass the key to `generate()` with `api_key=`. CircuitGen does not read keys saved in CLI Settings. Avoid putting real keys directly in source code.
+Choose one of these options to provide your API key. Use the environment variable named for your provider (see [AI Providers](./ai-providers.md)), or pass the key to `generate()` with `api_key=`. CircuitGen does not read keys saved in CLI Settings. Avoid putting real keys directly in source code.
 
 ### Option 1: Set an environment variable in your shell
 

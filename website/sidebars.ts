@@ -5,7 +5,7 @@ const sidebars: SidebarsConfig = {
     'getting-started',
     'python',
     'command-line',
-    'providers',
+    'ai-providers',
     'netlists',
     'components',
     'customization',
