@@ -4,7 +4,13 @@ import json
 import unittest
 from unittest.mock import patch
 
-from circuitgen.ai import NetlistGenerationError, SCHEMA, generate_netlist
+from circuitgen.ai import NetlistGenerationError, SCHEMA, generate_netlist as _generate_netlist
+
+
+def generate_netlist(*args, **kwargs):
+    kwargs.setdefault("provider", "gemini")
+    kwargs.setdefault("model", "test-model")
+    return _generate_netlist(*args, **kwargs)
 from circuitgen.engine import make_svg_from_netlist, validate_model
 
 

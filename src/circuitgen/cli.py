@@ -91,8 +91,8 @@ def build_parser() -> argparse.ArgumentParser:
     generate_parser.add_argument("description", nargs="?", help="Circuit description.")
     generate_parser.add_argument("--stdin", action="store_true", help="Read the description from standard input.")
     generate_parser.add_argument("-o", "--output", help="Output file (default: circuit.<format> in this folder).")
-    generate_parser.add_argument("--provider", help="AI provider ID; defaults to Settings.")
-    generate_parser.add_argument("--model", help="Exact model ID; defaults to Settings.")
+    generate_parser.add_argument("--provider", help="AI provider ID; required unless saved in Settings.")
+    generate_parser.add_argument("--model", help="Exact model ID; required unless saved in Settings.")
     generate_parser.add_argument("--force", action="store_true", help="Replace an existing output file.")
     generate_parser.add_argument("--no-color", action="store_true", help="Use plain text output.")
 
@@ -235,6 +235,7 @@ def _run_direct(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
     from circuitgen import CircuitError, from_netlist, validate
     from circuitgen.ai import generate_netlist
     from circuitgen.tui.services.config import ConfigService
+    from circuitgen.tui.services.credentials import CredentialService
     from circuitgen.tui.services.file_io import FileIOService
 
     if args.command == "generate":
@@ -251,6 +252,11 @@ def _run_direct(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
             provider = args.provider or config.default_provider
             model = args.model or (config.explicit_model if provider == config.default_provider
                                    and config.model_mode == "manual" else None)
+            if not provider:
+                raise ValueError("Choose a provider with --provider or in Settings.")
+            if not model:
+                raise ValueError("Choose a model with --model or in Settings.")
+            key, _ = CredentialService.resolve_key(provider)
         else:
             text = sys.stdin.read() if args.stdin else Path(args.input).read_text(encoding="utf-8")
             if len(text.encode("utf-8")) > FileIOService.MAX_JSON_BYTES:
@@ -288,8 +294,8 @@ def _run_direct(args: argparse.Namespace, parser: argparse.ArgumentParser) -> in
         if args.command == "generate":
             actual_model = []
             netlist = generate_netlist(description, provider=provider, model=model,
+                                       api_key=key,
                                        retry_transient=config.retry_transient,
-                                       allow_model_fallback=config.fallback_policy == "auto",
                                        clarify=config.essential_clarifications,
                                        timeout=config.request_timeout, on_model=actual_model.append)
             result = from_netlist(netlist, output=None, style=config.schematic_style(),

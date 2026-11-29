@@ -133,8 +133,9 @@ def from_netlist(
 def generate(
     description: str,
     *,
-    provider: str = "gemini",
-    model: str | None = None,
+    provider: str,
+    model: str,
+    api_key: str | None = None,
     output: str | Path | None = "",
     optimize: bool = False,
     color: str = "#000000",
@@ -143,16 +144,15 @@ def generate(
     output_format: str | None = None,
     timeout: float = 120,
     retry_transient: bool = False,
-    allow_model_fallback: bool = False,
     clarify: bool = False,
 ) -> CircuitResult:
     request_options = {}
+    if api_key is not None:
+        request_options["api_key"] = api_key
     if timeout != 120:
         request_options["timeout"] = timeout
     if retry_transient:
         request_options["retry_transient"] = True
-    if allow_model_fallback:
-        request_options["allow_model_fallback"] = True
     if clarify:
         request_options["clarify"] = True
     netlist = generate_netlist(

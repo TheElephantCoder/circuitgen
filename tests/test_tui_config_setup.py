@@ -46,9 +46,19 @@ class TestConfigService:
         config = ConfigService.load(override_dir=temp_config_dir)
         assert config.schema_version == 1
         assert config.onboarding_status == "not_started"
-        assert config.default_provider == "gemini"
-        assert config.model_mode == "automatic"
+        assert config.default_provider == ""
+        assert config.model_mode == "manual"
         assert config.should_show_onboarding() is True
+
+    def test_legacy_automatic_model_requires_explicit_selection(self):
+        config = AppConfig.from_dict({
+            "default_provider": "gemini", "model_mode": "automatic",
+            "fallback_policy": "auto",
+        })
+        assert config.default_provider == "gemini"
+        assert config.model_mode == "manual"
+        assert config.explicit_model is None
+        assert "fallback_policy" not in config.to_dict()
 
     def test_atomic_save_and_reload(self, temp_config_dir):
         config = AppConfig(
@@ -86,7 +96,7 @@ class TestConfigService:
         config = ConfigService.load(override_dir=temp_config_dir, force_reload=True)
         # Recovers without crash
         assert config.schema_version == 1
-        assert config.default_provider == "gemini"
+        assert config.default_provider == ""
         assert config.load_warning is not None
         assert "Corrupt configuration detected" in config.load_warning
 

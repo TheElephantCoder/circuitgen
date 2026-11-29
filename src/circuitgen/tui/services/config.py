@@ -26,12 +26,11 @@ class AppConfig:
 
     schema_version: int = CURRENT_SCHEMA_VERSION
     onboarding_status: str = "not_started"  # "not_started", "skipped", "completed"
-    default_provider: str = "gemini"
-    model_mode: str = "automatic"
+    default_provider: str = ""
+    model_mode: str = "manual"
     explicit_model: str | None = None
     default_output_dir: str = "."
     overwrite_confirmation: bool = True
-    fallback_policy: str = "off"
     interface_theme: str = "pcb-green"
     reduced_motion: bool = False
     terminal_colors: str = "auto"
@@ -56,14 +55,22 @@ class AppConfig:
     def generate(self, description: str, **kwargs):
         """Generate using the saved provider, request policy, and appearance."""
         from circuitgen import generate
+        from circuitgen.engine import CircuitError
+        from circuitgen.tui.services.credentials import CredentialService
+
+        if not self.default_provider or not self.explicit_model:
+            raise CircuitError("Choose a provider and model in Settings")
+        key = kwargs.pop("api_key", None)
+        if key is None:
+            key, _ = CredentialService.resolve_key(self.default_provider)
 
         return generate(
             description,
             provider=self.default_provider,
-            model=self.explicit_model if self.model_mode == "manual" else None,
+            model=self.explicit_model,
+            api_key=key,
             timeout=self.request_timeout,
             retry_transient=self.retry_transient,
-            allow_model_fallback=self.fallback_policy == "auto",
             clarify=self.essential_clarifications,
             style=self.schematic_style(),
             output_format=self.output_format,
@@ -99,19 +106,18 @@ class AppConfig:
         from circuitgen.ai import list_providers
 
         valid_providers = set(list_providers())
-        provider = data.get("default_provider", "gemini")
+        provider = data.get("default_provider", "")
         if provider not in valid_providers:
-            provider = "gemini"
+            provider = ""
 
         config = cls(
             schema_version=int(data.get("schema_version", CURRENT_SCHEMA_VERSION)),
             onboarding_status=str(onboarding),
             default_provider=str(provider),
-            model_mode=str(data.get("model_mode", "automatic")),
+            model_mode="manual",
             explicit_model=data.get("explicit_model"),
             default_output_dir=str(data.get("default_output_dir", ".")),
             overwrite_confirmation=bool(data.get("overwrite_confirmation", True)),
-            fallback_policy="auto" if data.get("fallback_policy") == "auto" else "off",
             load_warning=warning,
         )
         choices = {

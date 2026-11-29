@@ -11,7 +11,6 @@ from circuitgen.ai import PROVIDER_DISPLAY_NAMES
 from circuitgen.tui.screens.home import HomeScreen
 from circuitgen.tui.services.config import ConfigService
 from circuitgen.tui.services.credentials import CredentialService
-from circuitgen.tui.services.models import ModelService
 from circuitgen.tui.widgets.selectable_menu import MenuItem, SelectableMenu
 
 
@@ -47,8 +46,7 @@ class SetupCompleteScreen(Screen[None]):
         if config.model_mode == "manual" and config.explicit_model:
             model_desc = config.explicit_model
         else:
-            rec_model = ModelService.get_recommended_model(pid)
-            model_desc = f"Automatic ({rec_model})"
+            model_desc = "Choose a model in Settings"
 
         yield Header(show_clock=False)
         with Container(id="home-container"):

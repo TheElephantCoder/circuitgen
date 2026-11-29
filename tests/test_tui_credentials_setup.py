@@ -115,7 +115,7 @@ class TestCredentialServiceUnit:
             assert resolved == "keyring-key-12345"
             assert source == "keyring"
 
-    def test_ai_generator_resolves_key_from_keyring_without_mutating_env(self, fake_keyring):
+    def test_cli_keyring_is_not_read_by_library(self, fake_keyring):
         CredentialService.save_key("gemini", "keyring-stored-secret")
 
         valid_netlist = {
@@ -132,7 +132,13 @@ class TestCredentialServiceUnit:
         with patch.dict(os.environ, {}, clear=True):
             assert "GEMINI_API_KEY" not in os.environ
             with patch("circuitgen.ai._gemini", return_value=json.dumps(valid_netlist)) as mock_gemini:
-                generate_netlist("resistor R1 10k", provider="gemini")
+                with pytest.raises(CircuitError, match="GEMINI_API_KEY"):
+                    generate_netlist("resistor R1 10k", provider="gemini", model="test-model")
+                mock_gemini.assert_not_called()
+                key, source = CredentialService.resolve_key("gemini")
+                assert source == "keyring"
+                generate_netlist("resistor R1 10k", provider="gemini", model="test-model",
+                                 api_key=key)
                 mock_gemini.assert_called_once()
                 # Verify key passed to underlying provider function is the keyring key
                 _, _, passed_key = mock_gemini.call_args[0]

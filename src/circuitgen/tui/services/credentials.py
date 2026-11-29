@@ -1,8 +1,6 @@
 """Secure credential service and provider authentication verification for CircuitGen (§7, §16)."""
 from __future__ import annotations
 
-import logging
-import os
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -10,10 +8,10 @@ from typing import Any
 
 import keyring
 from circuitgen.ai import PROVIDERS
-
-logger = logging.getLogger(__name__)
+from circuitgen.credentials import resolve_api_key
 
 SERVICE_NAME = "circuitgen"
+
 
 # Verified official provider key-management portals
 PROVIDER_KEY_URLS: dict[str, str] = {
@@ -65,12 +63,8 @@ class CredentialService:
             backend = keyring.get_keyring()
             name = backend.__class__.__name__.lower()
             priority = getattr(backend, "priority", 0)
-
-            # Insecure / dummy backends to reject
-            insecure_indicators = ("fail", "null", "chainer", "file", "plaintext")
-            if any(ind in name for ind in insecure_indicators) and priority <= 0:
+            if any(word in name for word in ("fail", "null", "chainer", "file", "plaintext")) and priority <= 0:
                 return False
-
             return priority > 0
         except Exception:
             return False
@@ -95,21 +89,16 @@ class CredentialService:
 
         Returns: (key_value, source_description)
         """
-        # 1. Environment variable
-        env_var = cls.get_provider_env_var(provider_id)
-        env_key = os.environ.get(env_var, "").strip()
-        if env_key:
-            return env_key, "environment"
-
-        # 2. Secure OS keyring
+        key, source = resolve_api_key(cls.get_provider_env_var(provider_id))
+        if key:
+            return key, source
         if cls.is_secure_backend_available():
             try:
                 stored_key = keyring.get_password(SERVICE_NAME, provider_id)
                 if stored_key and stored_key.strip():
                     return stored_key.strip(), "keyring"
             except Exception:
-                logger.warning("Could not read secure storage for %s", provider_id)
-
+                pass
         return None, "none"
 
     @classmethod

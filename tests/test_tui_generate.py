@@ -40,7 +40,9 @@ def mock_netlist(*args, on_model=None, **kwargs):
 
 @pytest.fixture
 def config(tmp_path):
-    config = AppConfig(onboarding_status="completed", default_output_dir=str(tmp_path), save_netlist=True)
+    config = AppConfig(onboarding_status="completed", default_provider="gemini",
+                       explicit_model="gemini-2.5-flash", default_output_dir=str(tmp_path),
+                       save_netlist=True)
     with (
         patch.object(ConfigService, "load", return_value=config),
         patch.object(CredentialService, "resolve_key", return_value=("fake-key", "environment")),

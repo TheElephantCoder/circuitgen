@@ -65,11 +65,6 @@ class ModelService:
     _cache: dict[tuple[str, str], tuple[float, list[str]]] = {}
 
     @classmethod
-    def get_recommended_model(cls, provider_id: str) -> str:
-        """Return the tested default model for 'Automatic' policy."""
-        return PROVIDERS.get(provider_id, {}).get("model", "default")
-
-    @classmethod
     def validate_model_id(cls, model_id: str) -> tuple[bool, str]:
         """Validate model ID format without asserting remote availability.
         

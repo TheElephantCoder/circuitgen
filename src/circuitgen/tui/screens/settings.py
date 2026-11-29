@@ -31,7 +31,6 @@ THEME_LABELS = {
 
 FORMS = {
     "Generation": [
-        ("fallback_policy", "Model fallback", [("Off", "off"), ("Try the provider's default model", "auto")]),
         ("retry_transient", "Retry temporary failures once", bool),
         ("essential_clarifications", "Ask when wiring is unclear", bool),
         ("request_timeout", "Request timeout (seconds)", int),
@@ -279,18 +278,18 @@ class ProviderSettings(SettingsPage):
         if draft is not None:
             self.title_text = "Generate / Provider and Model"
         self.provider = config.default_provider
-        self.model = config.explicit_model if config.model_mode == "manual" else None
+        self.model = config.explicit_model
 
     def content(self) -> ComposeResult:
         yield Static("Default provider", classes="input-field-label")
         yield Select(
             [(PROVIDER_DISPLAY_NAMES[provider], provider) for provider in list_providers()],
-            value=self.provider, allow_blank=False, id="default-provider",
+            value=self.provider or Select.BLANK, allow_blank=True, id="default-provider",
         )
-        yield Static("Model ID (blank uses the provider default)", classes="input-field-label")
+        yield Static("Model ID", classes="input-field-label")
         yield EnhancedInput(
             value=self.model or "",
-            placeholder=ModelService.get_recommended_model(self.provider),
+            placeholder="Enter a model ID or browse models",
             id="default-model",
         )
         yield Static("", id="key-source", markup=False)
@@ -320,11 +319,14 @@ class ProviderSettings(SettingsPage):
             )
             field = self.query_one("#default-model", EnhancedInput)
             field.value = self.model or ""
-            field.placeholder = ModelService.get_recommended_model(self.provider)
+            field.placeholder = "Enter a model ID or browse models"
             self.status("")
             self._show_key_source()
 
     def _show_key_source(self) -> None:
+        if not self.provider:
+            self.query_one("#key-source", Static).update("Choose a provider first.")
+            return
         _, source = CredentialService.resolve_key(self.provider)
         key = {
             "keyring": "Stored securely",
@@ -337,8 +339,14 @@ class ProviderSettings(SettingsPage):
         if choice == "save":
             self._save_provider()
         elif choice in ("discover", "test"):
+            if not self.provider:
+                self.status("Choose a provider first.")
+                return
             self._check_provider(self.provider, choice)
         elif choice == "key":
+            if not self.provider:
+                self.status("Choose a provider first.")
+                return
             self.app.push_screen(KeySettings(self.provider))
         else:
             self.action_back()
@@ -346,9 +354,15 @@ class ProviderSettings(SettingsPage):
     @work(exclusive=True, group="provider-request")
     async def _save_provider(self) -> None:
         provider = self.provider
+        if not provider:
+            self.status("Choose a provider first.")
+            return
         field = self.query_one("#default-model", EnhancedInput)
         raw_model = field.value.strip()
         model = raw_model.removeprefix("models/") if provider == "gemini" else raw_model
+        if not model:
+            self.status("Choose a model with Browse models or enter its ID.")
+            return
         if raw_model:
             valid, message = ModelService.validate_model_id(model)
             if not valid:
@@ -368,7 +382,7 @@ class ProviderSettings(SettingsPage):
                 self.status("The provider did not list that ID. Check it or use Browse models.")
                 return
         config = replace(self.draft or ConfigService.load(), default_provider=provider,
-                         explicit_model=model or None, model_mode="manual" if model else "automatic")
+                         explicit_model=model, model_mode="manual")
         if self.draft is not None:
             self.dismiss(config)
         elif self.save(config):

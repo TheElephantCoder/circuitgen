@@ -79,13 +79,17 @@ def test_home_screen_renders_menu_and_offline_status():
 def test_home_status_with_env_key():
     async def _run():
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key-abc"}, clear=True):
-            app = CircuitGenApp()
-            async with app.run_test(size=(100, 30)) as pilot:
-                assert isinstance(app.screen, HomeScreen)
-                status_left = app.screen.query(".status-left").first().render()
-                status_right = app.screen.query(".status-right").first().render()
-                assert "Provider: Gemini" in str(status_left)
-                assert "Model: gemini-" in str(status_right)
+            with patch.object(ConfigService, "load", return_value=AppConfig(
+                onboarding_status="completed", default_provider="gemini",
+                explicit_model="selected-model",
+            )):
+                app = CircuitGenApp()
+                async with app.run_test(size=(100, 30)) as pilot:
+                    assert isinstance(app.screen, HomeScreen)
+                    status_left = app.screen.query(".status-left").first().render()
+                    status_right = app.screen.query(".status-right").first().render()
+                    assert "Provider: Gemini" in str(status_left)
+                    assert "Model: selected-model" in str(status_right)
 
     asyncio.run(_run())
 

@@ -82,15 +82,10 @@ def temp_config_dir():
 class TestModelServiceUnit:
     """Test model discovery, validation, and error classification."""
 
-    def test_recommended_models_policy(self):
-        gemini_rec = ModelService.get_recommended_model("gemini")
-        assert gemini_rec == "gemini-2.5-flash"
+    def test_no_builtin_model_ids(self):
+        from circuitgen.ai import PROVIDERS
 
-        openai_rec = ModelService.get_recommended_model("openai")
-        assert openai_rec == "gpt-4.1-mini"
-
-        anthropic_rec = ModelService.get_recommended_model("anthropic")
-        assert anthropic_rec == "claude-sonnet-4-5"
+        assert all("model" not in settings for settings in PROVIDERS.values())
 
     def test_model_id_syntactic_validation(self):
         valid, msg = ModelService.validate_model_id("gemini-2.5-flash")
@@ -186,11 +181,11 @@ class TestSetupModelScreensInteraction:
                 assert "Step 4 of 4" in str(step_indicator)
 
                 menu = app.screen.query_one("#model-options-menu", SelectableMenu)
-                assert [item.key for item in menu.items] == ["auto", "browse", "manual"]
+                assert [item.key for item in menu.items] == ["browse", "manual"]
 
         asyncio.run(_run())
 
-    def test_setup_s3_select_automatic_persists_policy_and_advances_to_complete(self, temp_config_dir):
+    def test_setup_s3_requires_model_selection(self, temp_config_dir):
         async def _run():
             app = CircuitGenApp()
             async with app.run_test(size=(100, 30)) as pilot:
@@ -199,17 +194,12 @@ class TestSetupModelScreensInteraction:
                 await pilot.pause()
 
                 menu = app.screen.query_one("#model-options-menu", SelectableMenu)
-                menu.selected_index = 0  # "auto"
-                menu.focus()
-                await pilot.press("enter")
-                await pilot.pause()
-
-                # Advances to SetupCompleteScreen
-                assert isinstance(app.screen, SetupCompleteScreen)
+                assert [item.key for item in menu.items] == ["browse", "manual"]
+                assert isinstance(app.screen, SetupModelScreen)
 
             # Verify persisted config
             cfg = ConfigService.load(override_dir=temp_config_dir, force_reload=True)
-            assert cfg.model_mode == "automatic"
+            assert cfg.model_mode == "manual"
             assert cfg.explicit_model is None
 
         asyncio.run(_run())
@@ -230,7 +220,7 @@ class TestSetupModelScreensInteraction:
                     return_value=["gemini-2.5-flash", "gemini-2.5-pro"],
                 ):
                     menu = app.screen.query_one("#model-options-menu", SelectableMenu)
-                    menu.selected_index = 1  # "browse"
+                    menu.selected_index = 0  # "browse"
                     menu.focus()
                     await pilot.press("enter")
                     await pilot.pause()
@@ -271,7 +261,7 @@ class TestSetupModelScreensInteraction:
                     side_effect=NetworkError("Network unavailable while discovering models"),
                 ):
                     menu = app.screen.query_one("#model-options-menu", SelectableMenu)
-                    menu.selected_index = 1  # "browse"
+                    menu.selected_index = 0  # "browse"
                     menu.focus()
                     await pilot.press("enter")
                     await pilot.pause()
@@ -293,7 +283,7 @@ class TestSetupModelScreensInteraction:
                 await pilot.pause()
 
                 menu = app.screen.query_one("#model-options-menu", SelectableMenu)
-                menu.selected_index = 2  # "manual"
+                menu.selected_index = 1  # "manual"
                 menu.focus()
                 await pilot.press("enter")
                 await pilot.pause()
@@ -401,7 +391,7 @@ class TestSetupModelScreensInteraction:
 
                 with patch.object(ModelService, "discover_models", return_value=many_models):
                     menu = app.screen.query_one("#model-options-menu", SelectableMenu)
-                    menu.selected_index = 1  # "browse"
+                    menu.selected_index = 0  # "browse"
                     menu.focus()
                     await pilot.press("enter")
                     await pilot.pause()

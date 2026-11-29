@@ -26,16 +26,15 @@ def get_ai_status() -> tuple[str, str]:
     from circuitgen.ai import PROVIDER_DISPLAY_NAMES
     from ..services.config import ConfigService
     from ..services.credentials import CredentialService
-    from ..services.models import ModelService
 
     config = ConfigService.load()
+    if not config.default_provider:
+        return "AI: Not configured", ""
     _, source = CredentialService.resolve_key(config.default_provider)
     if source == "none":
         return "AI: Not configured", ""
     provider = PROVIDER_DISPLAY_NAMES[config.default_provider].replace("Google ", "")
-    model = config.explicit_model if config.model_mode == "manual" else None
-    model = model or ModelService.get_recommended_model(config.default_provider)
-    return f"Provider: {provider}", f"Model: {model}"
+    return f"Provider: {provider}", f"Model: {config.explicit_model or 'Not selected'}"
 
 
 class HomeScreen(Screen[None]):

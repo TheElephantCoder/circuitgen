@@ -6,7 +6,13 @@ import unittest
 import urllib.error
 from unittest.mock import patch
 
-from circuitgen.ai import ProviderRequestError, _post_json, generate_netlist
+from circuitgen.ai import ProviderRequestError, _post_json, generate_netlist as _generate_netlist
+
+
+def generate_netlist(*args, **kwargs):
+    kwargs.setdefault("provider", "gemini")
+    kwargs.setdefault("model", "test-model")
+    return _generate_netlist(*args, **kwargs)
 from circuitgen.tui.screens.generate import provider_error_message
 from circuitgen.tui.app import CircuitGenApp
 from circuitgen.tui.screens.generate import GenerateScreen
@@ -14,6 +20,7 @@ from circuitgen.tui.services.config import AppConfig, ConfigService
 from circuitgen.tui.services.credentials import CredentialService
 from circuitgen.tui.widgets import EnhancedInput, JsonEditor, SelectableMenu
 from circuitgen.tui.services.models import ModelService
+from circuitgen.values import normalize_netlist_values
 
 
 def http_error(status, code="", retry_after=None):
@@ -61,32 +68,25 @@ class TestProviderErrors(unittest.TestCase):
                 ProviderRequestError("503", status=503, transient=True, retry_after=1.5),
                 json.dumps(response)]) as provider,
               patch("circuitgen.ai.time.sleep") as sleep):
-            self.assertEqual(generate_netlist("Build a circuit", api_key="test", retry_transient=True), response)
+            self.assertEqual(generate_netlist("Build a circuit", api_key="test", retry_transient=True),
+                             normalize_netlist_values(response))
         self.assertEqual(provider.call_count, 2)
         sleep.assert_called_once_with(1.5)
 
-    def test_quota_failure_does_not_retry_or_fallback(self):
+    def test_quota_failure_does_not_retry(self):
         with patch("circuitgen.ai._gemini", side_effect=ProviderRequestError(
                 "429", status=429, kind="quota")) as provider:
             with self.assertRaises(ProviderRequestError):
                 generate_netlist("Build a circuit", api_key="test", model="manual",
-                                 retry_transient=True, allow_model_fallback=True)
+                                 retry_transient=True)
         self.assertEqual(provider.call_count, 1)
 
-    def test_model_fallback_requires_opt_in_and_reports_actual_model(self):
-        response = {"components": [{"id": "R1", "type": "resistor", "value": "1k"}],
-                    "nets": [{"name": "N1", "pins": ["R1.a", "R1.b"]}]}
+    def test_unavailable_model_does_not_switch_models(self):
         missing = ProviderRequestError("404", status=404)
         with patch("circuitgen.ai._gemini", side_effect=missing) as provider:
             with self.assertRaises(ProviderRequestError):
                 generate_netlist("Build a circuit", api_key="test", model="manual")
             self.assertEqual(provider.call_count, 1)
-        used = []
-        with patch("circuitgen.ai._gemini", side_effect=[missing, json.dumps(response)]) as provider:
-            generate_netlist("Build a circuit", api_key="test", model="manual",
-                             allow_model_fallback=True, on_model=used.append)
-            self.assertEqual(provider.call_count, 2)
-        self.assertEqual(used, ["gemini-2.5-flash"])
 
     def test_malformed_http_response_is_not_sent_for_netlist_repair(self):
         response = unittest.mock.MagicMock()
@@ -122,7 +122,8 @@ class TestProviderErrors(unittest.TestCase):
 
     def test_quota_error_keeps_generate_draft_and_does_not_save(self):
         async def run():
-            config = AppConfig(onboarding_status="completed", default_output_dir=".")
+            config = AppConfig(onboarding_status="completed", default_provider="gemini",
+                               explicit_model="test-model", default_output_dir=".")
             with (patch.object(ConfigService, "load", return_value=config),
                   patch.object(CredentialService, "resolve_key", return_value=("test-key", "environment")),
                   patch.object(ModelService, "discover_models", return_value=["gemini-2.5-flash"]),

@@ -164,11 +164,10 @@ class SetupModelScreen(Screen[None]):
 
     def __init__(self, provider_id: str | None = None, **kwargs) -> None:
         super().__init__(**kwargs)
-        self.provider_id = provider_id or "gemini"
+        self.provider_id = provider_id or ConfigService.load().default_provider
 
     def compose(self) -> ComposeResult:
         provider_name = PROVIDER_DISPLAY_NAMES.get(self.provider_id, self.provider_id.title())
-        rec_model = ModelService.get_recommended_model(self.provider_id)
 
         yield Header(show_clock=False)
         with Container(id="home-container"):
@@ -186,18 +185,11 @@ class SetupModelScreen(Screen[None]):
 
                 yield SelectableMenu(
                     [
-                        MenuItem("auto", "Automatic (recommended)", f"Favors tested, lower-cost models ({rec_model})"),
                         MenuItem("browse", "Browse provider models", "Query available models via discovery"),
                         MenuItem("manual", "Enter model ID manually", "Specify a custom model identifier"),
                     ],
                     initial_index=0,
                     id="model-options-menu",
-                )
-
-                yield Static(
-                    "Automatic favors compatible, lower-cost options but does\n"
-                    "not guarantee free-tier availability.",
-                    classes="privacy-note",
                 )
 
                 yield Static("─" * 62, classes="rule")
@@ -216,22 +208,14 @@ class SetupModelScreen(Screen[None]):
     def on_selectable_menu_selected(self, event: SelectableMenu.Selected) -> None:
         choice = event.item.key
 
-        if choice == "auto":
-            config = ConfigService.load()
-            config.default_provider = self.provider_id
-            config.model_mode = "automatic"
-            config.explicit_model = None
-            ConfigService.save(config)
-            self.app.push_screen(SetupCompleteScreen(provider_id=self.provider_id))
-
-        elif choice == "browse":
+        if choice == "browse":
             self.set_status(f"Discovering models for {self.provider_id}...")
             try:
                 models = ModelService.discover_models(self.provider_id)
                 self.set_status("")
                 self.app.push_screen(SetupModelBrowseScreen(self.provider_id, models))
             except ProviderError as exc:
-                self.set_status(f"! Could not discover models: {exc}\nYou may enter a model ID manually or use Automatic.")
+                self.set_status(f"! Could not discover models: {exc}\nYou may enter a model ID manually.")
             except Exception as exc:
                 self.set_status(f"! Discovery failed: {exc}")
 

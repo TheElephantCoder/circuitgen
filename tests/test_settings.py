@@ -66,35 +66,36 @@ def test_binary_exports(tmp_path):
 def test_generation_preferences_reach_library():
     config = AppConfig(
         default_provider="openai", model_mode="manual", explicit_model="test-model",
-        request_timeout=19, retry_transient=False, fallback_policy="auto",
+        request_timeout=19, retry_transient=False,
         essential_clarifications=True, output_format="png",
     )
-    with patch("circuitgen.generate") as generate:
+    with patch("circuitgen.generate") as generate, \
+         patch.object(CredentialService, "resolve_key", return_value=("saved-key", "keyring")):
         config.generate("LED circuit")
     assert generate.call_args.kwargs == {
-        "provider": "openai", "model": "test-model", "timeout": 19,
-        "retry_transient": False, "allow_model_fallback": True,
+        "provider": "openai", "model": "test-model", "api_key": "saved-key", "timeout": 19,
+        "retry_transient": False,
         "clarify": True, "style": SchematicStyle(), "output_format": "png",
     }
 
 
-def test_generation_retry_fallback_and_clarification():
+def test_generation_retry_and_clarification():
     recovered = '{"components":[{"id":"R1","type":"resistor","value":"1k"}],"nets":[{"name":"N1","pins":["R1.a"]}]}'
     with patch("circuitgen.ai._gemini", side_effect=[
         ProviderRequestError("Unavailable", status=503, transient=True), recovered,
     ]) as request:
-        generate_netlist("LED circuit", api_key="test", timeout=12, retry_transient=True)
+        generate_netlist("LED circuit", provider="gemini", model="test-model",
+                         api_key="test", timeout=12, retry_transient=True)
         assert request.call_count == 2
         assert request.call_args.kwargs["timeout"] == 12
-    with patch("circuitgen.ai._gemini", side_effect=[
-        ProviderRequestError("Unavailable", status=404), recovered,
-    ]) as request:
-        generate_netlist("LED circuit", api_key="test", model="missing", allow_model_fallback=True)
-        assert request.call_args_list[0].args[1] == "missing"
-        assert request.call_args_list[1].args[1] != "missing"
+    with patch("circuitgen.ai._gemini", side_effect=ProviderRequestError("Unavailable", status=404)) as request:
+        with pytest.raises(ProviderRequestError):
+            generate_netlist("LED circuit", provider="gemini", api_key="test", model="missing")
+        assert request.call_count == 1
     with patch("circuitgen.ai._gemini", return_value='{"question":"Series or parallel?"}'):
         with pytest.raises(ClarificationRequired, match="Series or parallel"):
-            generate_netlist("Two resistors", api_key="test", clarify=True)
+            generate_netlist("Two resistors", provider="gemini", model="test-model",
+                             api_key="test", clarify=True)
 
 
 @pytest.fixture

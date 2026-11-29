@@ -6,7 +6,14 @@ from unittest.mock import patch
 
 from circuitgen.ai import (MAX_NETLIST_REPAIR_ATTEMPTS, SCHEMA,
                            ClarificationRequired, NetlistGenerationError,
-                           RequestDecisionError, decide_request, generate_netlist)
+                           RequestDecisionError, decide_request, generate_netlist as _generate_netlist)
+from circuitgen.engine import CircuitError
+
+
+def generate_netlist(*args, **kwargs):
+    kwargs.setdefault("provider", "gemini")
+    kwargs.setdefault("model", "test-model")
+    return _generate_netlist(*args, **kwargs)
 
 
 VALID_NETLIST = {
@@ -27,6 +34,12 @@ def as_response(data: dict) -> str:
 
 
 class TestAIGeneratedNetlists(unittest.TestCase):
+    def test_provider_and_model_must_be_selected(self):
+        with self.assertRaisesRegex(CircuitError, "Choose an AI provider"):
+            _generate_netlist("Build an LED circuit", api_key="test-key")
+        with self.assertRaisesRegex(CircuitError, "Choose a model ID"):
+            _generate_netlist("Build an LED circuit", provider="gemini", api_key="test-key")
+
     def test_clear_circuits_do_not_trigger_clarification(self):
         for prompt in ("A 9V battery connected to a red LED through a 330Ω resistor.",
                        "Three resistors in parallel"):

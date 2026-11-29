@@ -77,7 +77,7 @@ class SetupProviderScreen(Screen[None]):
         config = ConfigService.load()
         if not any(getattr(screen, "restart", False) for screen in self.app.screen_stack):
             if config.default_provider != provider_id:
-                config.model_mode, config.explicit_model = "automatic", None
+                config.model_mode, config.explicit_model = "manual", None
             config.default_provider = provider_id
             ConfigService.save(config)
 

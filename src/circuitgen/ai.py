@@ -6,7 +6,6 @@ No third-party SDK is required; Python's standard library handles HTTP requests.
 from __future__ import annotations
 
 import json
-import os
 import re
 import urllib.error
 import urllib.request
@@ -17,12 +16,11 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .engine import CircuitError, validate_model
+from .credentials import resolve_api_key
 from .electrical_design import (apply_design_corrections, check_design_targets,
                                 explicit_component_values, preserve_explicit_values)
 from .values import normalize_netlist_values
 
-DEFAULT_PROVIDER = "gemini"
-DEFAULT_MODEL = "gemini-2.5-flash"
 MAX_NETLIST_REPAIR_ATTEMPTS = 2
 
 
@@ -229,26 +227,26 @@ User description:
 """
 
 PROVIDERS: dict[str, dict[str, str]] = {
-    "gemini": {"key": "GEMINI_API_KEY", "model": DEFAULT_MODEL},
-    "openai": {"key": "OPENAI_API_KEY", "model": "gpt-4.1-mini",
+    "gemini": {"key": "GEMINI_API_KEY"},
+    "openai": {"key": "OPENAI_API_KEY",
                "url": "https://api.openai.com/v1/chat/completions"},
-    "anthropic": {"key": "ANTHROPIC_API_KEY", "model": "claude-sonnet-4-5",
+    "anthropic": {"key": "ANTHROPIC_API_KEY",
                   "url": "https://api.anthropic.com/v1/messages"},
-    "deepseek": {"key": "DEEPSEEK_API_KEY", "model": "deepseek-chat",
+    "deepseek": {"key": "DEEPSEEK_API_KEY",
                  "url": "https://api.deepseek.com/chat/completions"},
-    "groq": {"key": "GROQ_API_KEY", "model": "llama-3.3-70b-versatile",
+    "groq": {"key": "GROQ_API_KEY",
              "url": "https://api.groq.com/openai/v1/chat/completions"},
-    "mistral": {"key": "MISTRAL_API_KEY", "model": "mistral-small-latest",
+    "mistral": {"key": "MISTRAL_API_KEY",
                 "url": "https://api.mistral.ai/v1/chat/completions"},
-    "xai": {"key": "XAI_API_KEY", "model": "grok-3-mini",
+    "xai": {"key": "XAI_API_KEY",
             "url": "https://api.x.ai/v1/chat/completions"},
-    "openrouter": {"key": "OPENROUTER_API_KEY", "model": "openai/gpt-4.1-mini",
+    "openrouter": {"key": "OPENROUTER_API_KEY",
                    "url": "https://openrouter.ai/api/v1/chat/completions"},
-    "together": {"key": "TOGETHER_API_KEY", "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    "together": {"key": "TOGETHER_API_KEY",
                  "url": "https://api.together.xyz/v1/chat/completions"},
-    "fireworks": {"key": "FIREWORKS_API_KEY", "model": "accounts/fireworks/models/llama-v3p3-70b-instruct",
+    "fireworks": {"key": "FIREWORKS_API_KEY",
                   "url": "https://api.fireworks.ai/inference/v1/chat/completions"},
-    "cerebras": {"key": "CEREBRAS_API_KEY", "model": "llama-3.3-70b",
+    "cerebras": {"key": "CEREBRAS_API_KEY",
                  "url": "https://api.cerebras.ai/v1/chat/completions"},
 }
 
@@ -482,14 +480,13 @@ def _openai_compatible(full_text: str, provider: str, model: str, key: str, *, t
 
 def generate_netlist(
     user_prompt: str,
-    provider: str = DEFAULT_PROVIDER,
+    provider: str | None = None,
     model: str | None = None,
     correction: str = "",
     api_key: str | None = None,
     *,
     timeout: float = 120,
     retry_transient: bool = False,
-    allow_model_fallback: bool = False,
     clarify: bool = False,
     on_model: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
@@ -501,30 +498,19 @@ def generate_netlist(
         raise ClarificationRequired(decision.question, decision.assumption)
     if not 0 < timeout <= 600:
         raise ValueError("Request timeout must be greater than 0 and at most 600 seconds")
+    if not isinstance(provider, str) or not provider.strip():
+        raise CircuitError("Choose an AI provider")
     provider = ALIASES.get(provider.strip().lower(), provider.strip().lower())
     if provider not in PROVIDERS:
         raise CircuitError(
             f"Unsupported AI provider: {provider}. Available: {', '.join(list_providers())}"
         )
     settings = PROVIDERS[provider]
-    chosen_model = model or settings["model"]
-    if not isinstance(chosen_model, str) or not chosen_model.strip():
-        raise CircuitError("Model must be a nonempty string")
+    if not isinstance(model, str) or not model.strip():
+        raise CircuitError("Choose a model ID")
+    chosen_model = model.strip()
 
-    # Priority: explicit argument -> environment variable -> secure keyring
-    key = (api_key or "").strip()
-    if not key:
-        key = os.environ.get(settings["key"], "").strip()
-    if not key:
-        try:
-            from circuitgen.tui.services.credentials import CredentialService
-
-            resolved, _ = CredentialService.resolve_key(provider)
-            if resolved:
-                key = resolved.strip()
-        except Exception:
-            pass
-
+    key, _ = resolve_api_key(settings["key"], api_key)
     if not key:
         raise CircuitError(f"{settings['key']} is not set")
 
@@ -563,10 +549,7 @@ def generate_netlist(
             try:
                 raw = request(chosen_model, request_text)
             except ProviderRequestError as exc:
-                if allow_model_fallback and exc.status == 404 and chosen_model != settings["model"]:
-                    chosen_model = settings["model"]
-                    raw = request(chosen_model, request_text)
-                elif retry_transient and exc.transient and (exc.retry_after is None or exc.retry_after <= 2):
+                if retry_transient and exc.transient and (exc.retry_after is None or exc.retry_after <= 2):
                     time.sleep(exc.retry_after if exc.retry_after is not None else 0.25)
                     raw = request(chosen_model, request_text)
                 else:

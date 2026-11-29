@@ -65,7 +65,7 @@ pip install circuitgen
 circuit
 ```
 
-<p><sub>If the CLI fails to start or behaves unexpectedly, run <code>python -m circuit doctor</code> to check your setup.</sub></p>
+<p><sub>If the CLI fails to start or behaves unexpectedly, run <code>python -m circuitgen doctor</code> to check your setup.</sub></p>
 
 
 

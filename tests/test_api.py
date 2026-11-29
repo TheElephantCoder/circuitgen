@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import os
 import unittest
@@ -204,6 +205,38 @@ class TestPublicAPI(unittest.TestCase):
         self.assertIsInstance(res, CircuitResult)
         self.assertEqual(res.netlist, normalize_netlist_values(SAMPLE_NETLIST))
         self.assertIn("<svg", res.svg)
+
+    @patch("circuitgen.api.generate_netlist")
+    def test_generate_accepts_api_key(self, mock_ai):
+        mock_ai.return_value = SAMPLE_NETLIST
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "environment-key"}):
+            generate("Create an LED circuit", provider="openai", model="test-model",
+                     api_key="direct-key", output=None)
+        self.assertEqual(mock_ai.call_args.kwargs["api_key"], "direct-key")
+
+    @patch("circuitgen.api.generate_netlist")
+    def test_generate_accepts_key_loaded_into_environment(self, mock_ai):
+        mock_ai.return_value = SAMPLE_NETLIST
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "loaded-key"}):
+            generate("Create an LED circuit", provider="gemini", model="test-model",
+                     api_key=os.getenv("GEMINI_API_KEY"), output=None)
+        self.assertEqual(mock_ai.call_args.kwargs["api_key"], "loaded-key")
+
+    @patch("circuitgen.ai._gemini")
+    def test_generate_resolves_environment_and_direct_keys(self, provider):
+        provider.return_value = json.dumps(SAMPLE_NETLIST)
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "environment-key"}, clear=True):
+            generate("Build a circuit", provider="gemini", model="test-model", output=None)
+            self.assertEqual(provider.call_args.args[2], "environment-key")
+            generate("Build a circuit", provider="gemini", model="test-model",
+                     api_key="direct-key", output=None)
+            self.assertEqual(provider.call_args.args[2], "direct-key")
+
+    def test_generate_requires_provider_and_model(self):
+        with self.assertRaises(TypeError):
+            generate("Build a circuit", model="test-model", output=None)
+        with self.assertRaises(TypeError):
+            generate("Build a circuit", provider="gemini", output=None)
 
 
 if __name__ == "__main__":

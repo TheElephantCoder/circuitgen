@@ -87,8 +87,22 @@ class TestDirectCommands(unittest.TestCase):
               patch.object(ConfigService, "load", return_value=AppConfig()),
               patch("circuitgen.tui.services.file_io.FileIOService.save_output",
                     return_value=(True, "saved")), redirect_stdout(output)):
-            self.assertEqual(main(["generate", EXAMPLES["led"][1], "-o", "phase13-test.svg"]), 0)
+            self.assertEqual(main(["generate", EXAMPLES["led"][1], "--provider", "gemini",
+                                   "--model", "test-model", "-o", "phase13-test.svg"]), 0)
         self.assertIn("Model: model-used", output.getvalue())
+
+    def test_generate_requires_provider_and_model_without_settings(self):
+        error = io.StringIO()
+        with (patch.object(ConfigService, "load", return_value=AppConfig()),
+              redirect_stderr(error)):
+            self.assertEqual(main(["generate", EXAMPLES["led"][1]]), 1)
+        self.assertIn("Choose a provider", error.getvalue())
+
+        error = io.StringIO()
+        with (patch.object(ConfigService, "load", return_value=AppConfig()),
+              redirect_stderr(error)):
+            self.assertEqual(main(["generate", EXAMPLES["led"][1], "--provider", "gemini"]), 1)
+        self.assertIn("Choose a model", error.getvalue())
 
     def test_config_show_omits_keys(self):
         output = io.StringIO()
@@ -96,7 +110,7 @@ class TestDirectCommands(unittest.TestCase):
               redirect_stdout(output)):
             self.assertEqual(main(["config", "--show"]), 0)
         data = json.loads(output.getvalue())
-        self.assertEqual(data["default_provider"], "gemini")
+        self.assertEqual(data["default_provider"], "")
         self.assertFalse(any("key" in field for field in data))
 
 

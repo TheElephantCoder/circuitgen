@@ -82,8 +82,9 @@ class GenerateScreen(Screen[None]):
 
     def _provider_label(self) -> str:
         provider = self.config.default_provider
-        model = self.config.explicit_model or ModelService.get_recommended_model(provider)
-        return f"{PROVIDER_DISPLAY_NAMES[provider]} · {model}"
+        if not provider:
+            return "Choose a provider and model"
+        return f"{PROVIDER_DISPLAY_NAMES[provider]} · {self.config.explicit_model or 'Choose a model'}"
 
     def _actions(self) -> list[MenuItem]:
         return [
@@ -141,6 +142,9 @@ class GenerateScreen(Screen[None]):
             return
 
         config = self.config
+        if not config.default_provider or not config.explicit_model:
+            self.set_status("Choose a provider and model using Change provider / model.")
+            return
         key, _ = CredentialService.resolve_key(config.default_provider)
         if not key:
             self.set_status("Add an API key using Change provider / model, then try again.")
@@ -211,8 +215,7 @@ class GenerateScreen(Screen[None]):
     @work(exclusive=True, description="Generate schematic")
     async def _generate(self, description: str, config: AppConfig, key: str, dest: Path,
                         sidecar: Path | None, approved: set[Path], mounted: Awaitable) -> None:
-        default_model = ModelService.get_recommended_model(config.default_provider)
-        actual_model = config.explicit_model if config.model_mode == "manual" else default_model
+        actual_model = config.explicit_model
         selected_model = actual_model
 
         def report_model(model: str) -> None:
@@ -232,7 +235,7 @@ class GenerateScreen(Screen[None]):
                 self.set_status(f"Could not check models for this API key. {exc}")
                 return
             if models is not None and actual_model not in models:
-                self.set_status("Selected model is not listed for this API key. Choose another model or clear Model ID for the default.")
+                self.set_status("Selected model is not listed for this API key. Choose another model in Settings.")
                 return
 
             self._progress(1, "Waiting for the provider to return a netlist…")
@@ -242,7 +245,6 @@ class GenerateScreen(Screen[None]):
                     provider=config.default_provider,
                     model=actual_model,
                     api_key=key, timeout=config.request_timeout, retry_transient=config.retry_transient,
-                    allow_model_fallback=config.fallback_policy == "auto" and models is not None and default_model in models,
                     clarify=config.essential_clarifications, on_model=report_model,
                 ))
             except ClarificationRequired as exc:
