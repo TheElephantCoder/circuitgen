@@ -1,0 +1,95 @@
+.main {
+  padding-top: 2.75rem;
+}
+
+.header {
+  margin-bottom: 2.5rem;
+}
+
+.header h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.2rem, 4vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.header p {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.1rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+
+.column h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.column p {
+  min-height: 3.1rem;
+  margin: 0 0 1rem;
+  color: var(--ifm-color-emphasis-700);
+  line-height: 1.55;
+}
+
+.column ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column a {
+  color: var(--ifm-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.08em;
+}
+
+.column a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+.externalIcon {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: 0.2rem;
+  vertical-align: -0.05em;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding-top: 1.75rem;
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .column p {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+}
