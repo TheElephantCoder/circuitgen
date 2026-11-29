@@ -7,9 +7,17 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Command Line
 
-<div className="docs-tldr"><strong>TL;DR</strong><p>Run <code>circuit</code> to open the interactive CLI, then choose Generate, Render, or Validate. You can also run direct commands from your terminal. If something is wrong, run <code>python -m circuitgen doctor</code>.</p></div>
-
 <div className="docs-reading-time"><strong>Estimated read</strong><span>~5-8 min</span></div>
+
+<div className="docs-tldr">
+  <strong>TL;DR</strong>
+  <ul>
+    <li><strong>Interactive CLI:</strong> Run <code>circuit</code> and choose Generate (AI, provider and model required), Render (draw JSON), or Validate (check JSON). Render and Validate work offline.</li>
+    <li><strong>Direct commands:</strong> Use <code>circuit generate "DESCRIPTION" --provider ID --model ID</code>, <code>circuit render FILE.json</code>, or <code>circuit validate FILE.json</code>. Add <code>-o FILE</code> to choose an output path and <code>--force</code> to replace an existing file.</li>
+    <li><strong>Keys and models:</strong> Generate uses the provider and model saved in Settings unless you pass flags. Keys come from the provider environment variable first, then the CLI's secure credential store. New settings have no provider or model selected.</li>
+    <li><strong>Setup help:</strong> Run <code>python -m circuitgen doctor</code> to check Python, installation, PATH, dependencies, settings, and credential storage.</li>
+  </ul>
+</div>
 
 CircuitGen's CLI lets you generate schematics, render netlists, and check connections from a terminal.
 

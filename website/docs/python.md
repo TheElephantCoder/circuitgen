@@ -7,9 +7,17 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 # Python
 
-<div className="docs-tldr"><strong>TL;DR</strong><p>Use <code>from_netlist()</code> to save a schematic from a netlist, or <code>generate()</code> to create one from a description using an AI provider. Use <code>validate()</code> to check a netlist and <code>render()</code> when you need image content without saving a file.</p></div>
-
 <div className="docs-reading-time"><strong>Estimated read</strong><span>~3-5 min</span></div>
+
+<div className="docs-tldr">
+  <strong>TL;DR</strong>
+  <ul>
+    <li><strong>Generate from text:</strong> <code>generate(description, provider=..., model=..., api_key=..., output=...)</code> requires an explicit provider and model, network access, and a key passed with <code>api_key=</code> or set in that provider's environment variable.</li>
+    <li><strong>Work from JSON:</strong> <code>from_netlist(netlist, output_format=...)</code> validates and saves <code>circuit.svg</code> in the current directory without an API key. Pass <code>output=None</code> to keep the result in memory.</li>
+    <li><strong>Check or draw:</strong> <code>validate(netlist)</code> reports structural errors and available electrical checks; it does not simulate the circuit. <code>render(netlist, output_format=...)</code> returns SVG text by default and can return PNG or PDF bytes.</li>
+    <li><strong>Defaults:</strong> <code>generate()</code> saves SVG in the current directory and uses a 120-second request timeout. Set <code>output</code>, <code>output_format</code>, and <code>timeout</code> to change them.</li>
+  </ul>
+</div>
 
 The offline examples below use this small LED circuit. Download it as `led.json`:
 

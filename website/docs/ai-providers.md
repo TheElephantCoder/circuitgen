@@ -8,9 +8,18 @@ import TabItem from '@theme/TabItem';
 
 # AI Providers
 
-<div className="docs-tldr"><strong>TL;DR</strong><p>Choose a provider and one of its available model IDs. The interactive CLI can store a key securely; direct CLI commands use the key from Settings or your environment. In Python, pass <code>api_key=</code> or set the provider's environment variable.</p></div>
-
 <div className="docs-reading-time"><strong>Estimated read</strong><span>~3-5 min</span></div>
+
+<div className="docs-tldr">
+  <strong>TL;DR</strong>
+  <ul>
+    <li><strong>Choose provider and model:</strong> Python requires <code>provider</code> and <code>model</code> on every <code>generate()</code> call. The interactive CLI saves a selection in Settings; direct CLI flags override saved values. CircuitGen does not choose a default provider or model.</li>
+    <li><strong>Provide a key:</strong> Python accepts <code>api_key=</code> or the provider's environment variable; the explicit parameter wins. Python does not read CLI-saved keys. The CLI checks the environment first, then its OS credential store.</li>
+    <li><strong>Shell examples:</strong> In PowerShell, set <code>$env:PROVIDER_KEY_VARIABLE="YOUR_API_KEY"</code>; in Bash, use <code>export PROVIDER_KEY_VARIABLE="YOUR_API_KEY"</code>. Replace the variable name with the one listed for your provider.</li>
+    <li><strong>Other Python options:</strong> Load a project <code>.env</code> file with <code>python-dotenv</code>, or pass a key from a secret manager with <code>api_key=</code>. CircuitGen does not load <code>.env</code> files itself.</li>
+    <li><strong>Request defaults:</strong> Timeout is 120 seconds. Python retries and clarifications are off by default; CLI Settings enable both. CircuitGen does not switch models automatically and makes at most two netlist correction attempts.</li>
+  </ul>
+</div>
 
 ## Supported Providers
 

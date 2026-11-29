@@ -9,9 +9,17 @@ import TabItem from '@theme/TabItem';
 
 # Getting Started
 
-<div className="docs-tldr"><strong>TL;DR</strong><p>Install with <code>python -m pip install circuitgen</code>. Run <code>circuit</code> to open the terminal app, or import <code>circuitgen</code> in Python. If setup fails, go to <a href="#troubleshooting">Troubleshooting</a> and run <code>python -m circuitgen doctor</code>.</p></div>
-
 <div className="docs-reading-time"><strong>Estimated read</strong><span>~2 min</span></div>
+
+<div className="docs-tldr">
+  <strong>TL;DR</strong>
+  <ul>
+    <li><strong>Install:</strong> Run <code>python -m pip install circuitgen</code> with Python 3.10 or newer.</li>
+    <li><strong>Open the CLI:</strong> Run <code>circuit</code>, then choose Generate, Render, or Validate. Generate needs a selected AI provider, model, and API key; Render and Validate work offline.</li>
+    <li><strong>Use Python:</strong> Call <code>generate()</code> for text prompts, or <code>from_netlist()</code>, <code>validate()</code>, and <code>render()</code> for JSON netlists.</li>
+    <li><strong>Diagnose setup:</strong> Run <code>python -m circuitgen doctor</code> if CircuitGen or the <code>circuit</code> command does not work.</li>
+  </ul>
+</div>
 
 CircuitGen is a Python library and CLI for generating circuit schematics from text descriptions or netlists.
 
