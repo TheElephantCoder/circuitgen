@@ -11,6 +11,8 @@ import TabItem from '@theme/TabItem';
 
 <div className="docs-tldr"><strong>TL;DR</strong><p>Install with <code>python -m pip install circuitgen</code>. Run <code>circuit</code> to open the terminal app, or import <code>circuitgen</code> in Python. If setup fails, go to <a href="#troubleshooting">Troubleshooting</a> and run <code>python -m circuitgen doctor</code>.</p></div>
 
+<div className="docs-reading-time"><strong>Estimated read</strong><span>~2 min</span></div>
+
 CircuitGen is a Python library and CLI for generating circuit schematics from text descriptions or netlists.
 
 ## Install

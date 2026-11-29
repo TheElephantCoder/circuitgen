@@ -163,6 +163,19 @@
   margin-inline: auto;
 }
 
+.cli-screenshot {
+  margin: 1rem auto 1.5rem;
+  text-align: center;
+}
+
+.cli-screenshot img {
+  display: block;
+  width: 85%;
+  height: auto;
+  max-width: 612px;
+  margin-inline: auto;
+}
+
 .docs-schematic .docs-schematic--light,
 [data-theme='light'] .docs-schematic .docs-schematic--dark {
   display: none;
@@ -179,6 +192,35 @@
   border-left: 3px solid #0969da;
   border-radius: 4px;
   background: #f0f6ff;
+}
+
+.docs-reading-time {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0 1.5rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid #f1c4c6;
+  border-left: 3px solid #cf222e;
+  border-radius: 4px;
+  background: #fff5f5;
+  color: #6e3338;
+}
+
+.docs-reading-time strong {
+  color: #a40e26;
+}
+
+[data-theme='dark'] .docs-reading-time {
+  border-color: #63343a;
+  border-left-color: #ff8182;
+  background: #2b1c1e;
+  color: #e0b9bc;
+}
+
+[data-theme='dark'] .docs-reading-time strong {
+  color: #ffb3b4;
 }
 
 .docs-tldr strong {

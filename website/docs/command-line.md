@@ -9,6 +9,8 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 <div className="docs-tldr"><strong>TL;DR</strong><p>Run <code>circuit</code> to open the interactive CLI, then choose Generate, Render, or Validate. You can also run direct commands from your terminal. If something is wrong, run <code>python -m circuitgen doctor</code>.</p></div>
 
+<div className="docs-reading-time"><strong>Estimated read</strong><span>~5-8 min</span></div>
+
 CircuitGen's CLI lets you generate schematics, render netlists, and check connections from a terminal.
 
 ## Open the CLI
@@ -163,6 +165,8 @@ circuit config --show
 | `--no-color` | Print plain text without terminal colors. |
 
 With no flags, `circuit config` opens the interactive Settings screen in a terminal. If standard input or output is not interactive, it prints the saved configuration instead.
+
+## Troubleshooting
 
 ### Run diagnostics
 

@@ -9,6 +9,8 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 <div className="docs-tldr"><strong>TL;DR</strong><p>Use <code>from_netlist()</code> to save a schematic from a netlist, or <code>generate()</code> to create one from a description using an AI provider. Use <code>validate()</code> to check a netlist and <code>render()</code> when you need image content without saving a file.</p></div>
 
+<div className="docs-reading-time"><strong>Estimated read</strong><span>~3-5 min</span></div>
+
 The offline examples below use this small LED circuit. Download it as `led.json`:
 
 <a className="docs-download" href={useBaseUrl('/examples/led.json')} download="led.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" /></svg> Download led.json</a>
