@@ -10,6 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/git-ishaan-kumar/circuitgen"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-24292f?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="https://git-ishaan-kumar.github.io/circuitgen/"><img src="https://img.shields.io/badge/Documentation-181717?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Documentation">
+  </a>
   <a href="https://pypi.org/project/circuitgen/"><img alt="PyPI" src="https://img.shields.io/badge/PyPI-3775a9?style=for-the-badge&logo=pypi&logoColor=white"></a>
 </p>
 
@@ -93,6 +95,22 @@ generate(
 <p align="center">
   <img src="assets/cli-preview.png" alt="CircuitGen interactive command-line interface" width="680" style="border-radius:8px">
 </p>
+
+
+
+## Documentation
+
+Explore the documentation for installation guides, usage examples, and technical references.
+
+<a href="https://git-ishaan-kumar.github.io/circuitgen/docs/getting-started">
+  <img src="https://img.shields.io/badge/Get_Started-181717?style=for-the-badge" alt="Get Started">
+</a>
+<a href="https://git-ishaan-kumar.github.io/circuitgen/api">
+  <img src="https://img.shields.io/badge/API_Reference-181717?style=for-the-badge" alt="API Reference">
+</a>
+<a href="https://git-ishaan-kumar.github.io/circuitgen/help">
+  <img src="https://img.shields.io/badge/Help-181717?style=for-the-badge" alt="Help">
+</a>
 
 
 
