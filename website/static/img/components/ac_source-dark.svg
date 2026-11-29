@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140.4 248.0" width="140.4" height="248.0">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#d8dee8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(70.2 128.0) rotate(0)">
+<line x1="0" y1="-48" x2="0" y2="-24" class="symbol"/>
+<line x1="0" y1="24" x2="0" y2="48" class="symbol"/>
+<circle cx="0" cy="0" r="24" class="symbol"/>
+<path class="symbol" d="M -16.32 0 Q -8.16 -15.600000000000001 0 0 T 16.32 0"/>
+</g>
+<text class="label" x="70.2" y="35.0">AC_SOURCE</text>
+<text class="value" x="70.2" y="227.0">230 V AC</text>
+<circle cx="70.2" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="70.2" y="68.0">p</text>
+<circle cx="70.2" cy="176.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="70.2" y="195.0">n</text>
+</svg>

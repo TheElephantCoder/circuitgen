@@ -231,6 +231,15 @@
   margin: 0.35rem 0 0;
 }
 
+.docs-tldr ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.docs-tldr li + li {
+  margin-top: 0.25rem;
+}
+
 [data-theme='dark'] .docs-tldr {
   border-color: #355c86;
   border-left-color: #79c0ff;
@@ -278,4 +287,130 @@
 
 .theme-back-to-top-button {
   display: none !important;
+}
+
+.component-symbol-preview {
+  display: block;
+  width: 132px;
+  height: 92px;
+}
+
+.component-symbol-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.component-symbol-preview__dark {
+  display: none !important;
+}
+
+[data-theme='dark'] .component-symbol-preview__light {
+  display: none !important;
+}
+
+[data-theme='dark'] .component-symbol-preview__dark {
+  display: block !important;
+}
+
+.component-symbol-preview--large {
+  width: 210px;
+  height: 180px;
+}
+
+.component-symbol-preview--microcontroller {
+  width: 180px;
+  height: 300px;
+}
+
+.component-symbol-preview--custom {
+  width: 185px;
+  height: 145px;
+}
+
+.component-catalog {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.component-catalog th,
+.component-catalog td {
+  vertical-align: middle;
+}
+
+.component-catalog td:first-child {
+  padding: 0.25rem;
+  text-align: center;
+}
+
+.component-category-row th {
+  padding-block: 0.45rem;
+  background: var(--ifm-background-surface-color);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.component-ic-entry {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin: 0.25rem 0 1.25rem;
+}
+
+.component-ic-entry .component-symbol-preview {
+  margin-inline: auto;
+}
+
+.component-ic-entry .component-pin-table {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.component-pin-table th,
+.component-pin-table td {
+  padding: 0.45rem 0.6rem;
+  vertical-align: middle;
+}
+
+.component-custom-preview {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.component-custom-preview pre {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  .component-catalog {
+    font-size: 0.82rem;
+  }
+
+  .component-symbol-preview {
+    width: 108px;
+    height: 78px;
+  }
+
+  .component-symbol-preview--microcontroller {
+    width: 140px;
+    height: 245px;
+  }
+
+  .component-ic-entry {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .component-custom-preview {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

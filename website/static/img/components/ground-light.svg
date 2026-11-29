@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 105.6 193.6" width="105.6" height="193.6">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#213149;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#17243c;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#3e506d;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#394b66;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#213149;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(52.8 128.0) rotate(0)">
+<line x1="0" y1="-48" x2="0" y2="-9.600000000000001" class="symbol"/>
+<line x1="-14.399999999999999" y1="-9.600000000000001" x2="14.399999999999999" y2="-9.600000000000001" class="symbol"/>
+<line x1="-10.08" y1="0" x2="10.08" y2="0" class="symbol"/>
+<line x1="-5.28" y1="9.600000000000001" x2="5.28" y2="9.600000000000001" class="symbol"/>
+</g>
+<text class="label" x="52.8" y="35.0">GROUND</text>
+<text class="value" x="52.8" y="172.6"></text>
+<circle cx="52.8" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="52.8" y="68.0">gnd</text>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 262.0 460.8" width="262.0" height="460.8">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#d8dee8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(124.7 234.4) rotate(0)">
+<rect x="-52.800000000000004" y="-176.39999999999998" width="105.60000000000001" height="352.79999999999995" rx="4" class="symbol"/>
+<line x1="-76.80000000000001" y1="-156.0" x2="-52.800000000000004" y2="-156.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-132.0" x2="-52.800000000000004" y2="-132.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-108.0" x2="-52.800000000000004" y2="-108.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-84.0" x2="-52.800000000000004" y2="-84.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-60.0" x2="-52.800000000000004" y2="-60.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-36.0" x2="-52.800000000000004" y2="-36.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-12.0" x2="-52.800000000000004" y2="-12.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="12.0" x2="-52.800000000000004" y2="12.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="36.0" x2="-52.800000000000004" y2="36.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="60.0" x2="-52.800000000000004" y2="60.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="84.0" x2="-52.800000000000004" y2="84.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="108.0" x2="-52.800000000000004" y2="108.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="132.0" x2="-52.800000000000004" y2="132.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="156.0" x2="-52.800000000000004" y2="156.0" class="symbol"/>
+<line x1="52.800000000000004" y1="-120.0" x2="76.80000000000001" y2="-120.0" class="symbol"/>
+<line x1="52.800000000000004" y1="-96.0" x2="76.80000000000001" y2="-96.0" class="symbol"/>
+<line x1="52.800000000000004" y1="-72.0" x2="76.80000000000001" y2="-72.0" class="symbol"/>
+<line x1="52.800000000000004" y1="-48.0" x2="76.80000000000001" y2="-48.0" class="symbol"/>
+<line x1="52.800000000000004" y1="-24.0" x2="76.80000000000001" y2="-24.0" class="symbol"/>
+<line x1="52.800000000000004" y1="0.0" x2="76.80000000000001" y2="0.0" class="symbol"/>
+<line x1="52.800000000000004" y1="24.0" x2="76.80000000000001" y2="24.0" class="symbol"/>
+<line x1="52.800000000000004" y1="48.0" x2="76.80000000000001" y2="48.0" class="symbol"/>
+<line x1="52.800000000000004" y1="72.0" x2="76.80000000000001" y2="72.0" class="symbol"/>
+<line x1="52.800000000000004" y1="96.0" x2="76.80000000000001" y2="96.0" class="symbol"/>
+<line x1="52.800000000000004" y1="120.0" x2="76.80000000000001" y2="120.0" class="symbol"/>
+</g>
+<text class="label" x="124.7" y="35.0">ARDUINO_UNO</text>
+<text class="value" x="124.7" y="439.8">Arduino Uno</text>
+<circle cx="47.9" cy="78.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="81.9">D0</text>
+<circle cx="47.9" cy="102.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="105.9">D1</text>
+<circle cx="47.9" cy="126.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="129.9">D2</text>
+<circle cx="47.9" cy="150.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="153.9">D3</text>
+<circle cx="47.9" cy="174.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="177.9">D4</text>
+<circle cx="47.9" cy="198.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="201.9">D5</text>
+<circle cx="47.9" cy="222.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="225.9">D6</text>
+<circle cx="47.9" cy="246.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="249.9">D7</text>
+<circle cx="47.9" cy="270.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="273.9">D8</text>
+<circle cx="47.9" cy="294.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="297.9">D9</text>
+<circle cx="47.9" cy="318.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="321.9">D10</text>
+<circle cx="47.9" cy="342.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="345.9">D11</text>
+<circle cx="47.9" cy="366.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="369.9">D12</text>
+<circle cx="47.9" cy="390.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="393.9">D13</text>
+<circle cx="201.5" cy="114.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="117.9">A0</text>
+<circle cx="201.5" cy="138.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="141.9">A1</text>
+<circle cx="201.5" cy="162.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="165.9">A2</text>
+<circle cx="201.5" cy="186.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="189.9">A3</text>
+<circle cx="201.5" cy="210.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="213.9">A4</text>
+<circle cx="201.5" cy="234.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="237.9">A5</text>
+<circle cx="201.5" cy="258.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="261.9">3V3</text>
+<circle cx="201.5" cy="282.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="285.9">5V</text>
+<circle cx="201.5" cy="306.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="309.9">VIN</text>
+<circle cx="201.5" cy="330.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="333.9">GND</text>
+<circle cx="201.5" cy="354.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="212.5" y="357.9">RESET</text>
+</svg>

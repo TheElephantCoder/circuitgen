@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198.4 248.0" width="198.4" height="248.0">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#213149;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#17243c;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#3e506d;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#394b66;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#213149;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(99.2 128.0) rotate(0)">
+<line x1="0" y1="-48" x2="0" y2="-24" class="symbol"/>
+<line x1="0" y1="24" x2="0" y2="48" class="symbol"/>
+<circle cx="0" cy="0" r="24" class="symbol"/>
+<line x1="0" y1="12.0" x2="0" y2="-12.0" class="symbol"/>
+<path class="symbol" d="M -5.28 -6.0 L 0 -13.200000000000001 L 5.28 -6.0"/>
+</g>
+<text class="label" x="99.2" y="35.0">CURRENT_SOURCE</text>
+<text class="value" x="99.2" y="227.0">2 mA</text>
+<circle cx="99.2" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="99.2" y="68.0">p</text>
+<circle cx="99.2" cy="176.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="99.2" y="195.0">n</text>
+</svg>

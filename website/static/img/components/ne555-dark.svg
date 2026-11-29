@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 325.0 312.8" width="325.0" height="312.8">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#d8dee8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(162.5 160.4) rotate(0)">
+<rect x="-52.800000000000004" y="-56.400000000000006" width="105.60000000000001" height="112.80000000000001" rx="4" class="symbol"/>
+<line x1="-76.80000000000001" y1="-36.0" x2="-52.800000000000004" y2="-36.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="-12.0" x2="-52.800000000000004" y2="-12.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="12.0" x2="-52.800000000000004" y2="12.0" class="symbol"/>
+<line x1="-76.80000000000001" y1="36.0" x2="-52.800000000000004" y2="36.0" class="symbol"/>
+<line x1="52.800000000000004" y1="-12.0" x2="76.80000000000001" y2="-12.0" class="symbol"/>
+<line x1="52.800000000000004" y1="12.0" x2="76.80000000000001" y2="12.0" class="symbol"/>
+<line x1="0.0" y1="-80.4" x2="0.0" y2="-56.400000000000006" class="symbol"/>
+<line x1="0.0" y1="56.400000000000006" x2="0.0" y2="80.4" class="symbol"/>
+</g>
+<text class="label" x="162.5" y="35.0">NE555</text>
+<text class="value" x="162.5" y="291.8">NE555</text>
+<circle cx="85.7" cy="124.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="74.7" y="127.9">TRIG (2)</text>
+<circle cx="85.7" cy="148.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="74.7" y="151.9">RESET (4)</text>
+<circle cx="85.7" cy="172.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="74.7" y="175.9">CTRL (5)</text>
+<circle cx="85.7" cy="196.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="74.7" y="199.9">THRES (6)</text>
+<circle cx="239.3" cy="148.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="250.3" y="151.9">OUT (3)</text>
+<circle cx="239.3" cy="172.4" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="250.3" y="175.9">DISCH (7)</text>
+<circle cx="162.5" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="162.5" y="68.0">VCC (8)</text>
+<circle cx="162.5" cy="240.8" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="162.5" y="259.8">GND (1)</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215.8 248.0" width="215.8" height="248.0">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#d8dee8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(95.9 128.0) rotate(0)">
+<path class="symbol" d="M -28.799999999999997 -36.0 L -28.799999999999997 36.0 L 45.599999999999994 0 Z"/>
+<line x1="-48" y1="-24" x2="-28.799999999999997" y2="-24" class="symbol"/>
+<line x1="-48" y1="24" x2="-28.799999999999997" y2="24" class="symbol"/>
+<line x1="45.599999999999994" y1="0" x2="72" y2="0" class="symbol"/>
+<line x1="0" y1="-48" x2="0" y2="-21.84" class="symbol"/>
+<line x1="0" y1="48" x2="0" y2="21.84" class="symbol"/>
+<text class="mark" x="-22.799999999999997" y="-19.68">−</text>
+<text class="mark" x="-22.799999999999997" y="27.119999999999997">+</text>
+</g>
+<text class="label" x="95.9" y="35.0">OPAMP</text>
+<text class="value" x="95.9" y="227.0">LM358</text>
+<circle cx="47.9" cy="152.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="155.5">IN+</text>
+<circle cx="47.9" cy="104.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="36.9" y="107.5">IN-</text>
+<circle cx="167.9" cy="128.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="start" x="178.9" y="131.5">OUT</text>
+<circle cx="95.9" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="95.9" y="68.0">V+</text>
+<circle cx="95.9" cy="176.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="95.9" y="195.0">V-</text>
+</svg>

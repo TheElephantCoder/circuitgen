@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 117.2 248.0" width="117.2" height="248.0">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#d8dee8;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#c1c8d2;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#f1f3f7;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(58.6 128.0) rotate(0)">
+<line x1="0" y1="-48" x2="0" y2="-24" class="symbol"/>
+<line x1="0" y1="24" x2="0" y2="48" class="symbol"/>
+<line x1="-21.6" y1="-12.0" x2="21.6" y2="-12.0" class="symbol"/>
+<line x1="-13.200000000000001" y1="12.0" x2="13.200000000000001" y2="12.0" class="symbol"/>
+<line x1="0" y1="-24" x2="0" y2="-12.0" class="symbol"/>
+<line x1="0" y1="12.0" x2="0" y2="24" class="symbol"/>
+</g>
+<text class="label" x="58.6" y="35.0">BATTERY</text>
+<text class="value" x="58.6" y="227.0">9 V</text>
+<circle cx="58.6" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="58.6" y="68.0">p</text>
+<circle cx="58.6" cy="176.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="58.6" y="195.0">n</text>
+</svg>

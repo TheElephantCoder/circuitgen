@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 137.3 248.0" width="137.3" height="248.0">
+<title>Component symbol preview</title>
+<style><![CDATA[
+.symbol{fill:none;stroke:#213149;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#17243c;font-family:Arial,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#3e506d;font-family:Arial,sans-serif;font-size:13px;text-anchor:middle}
+.pin{fill:#394b66;font-family:Arial,sans-serif;font-size:10px}
+.mark{fill:#213149;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+]]></style>
+<g transform="translate(83.3 128.0) rotate(0)">
+<line x1="-48" y1="0" x2="-12.0" y2="0" class="symbol"/>
+<line x1="24" y1="-48" x2="24" y2="-16.799999999999997" class="symbol"/>
+<line x1="24" y1="16.799999999999997" x2="24" y2="48" class="symbol"/>
+<line x1="-12.0" y1="-20.4" x2="-12.0" y2="20.4" class="symbol"/>
+<line x1="-12.0" y1="-13.200000000000001" x2="24" y2="-16.799999999999997" class="symbol"/>
+<line x1="-12.0" y1="13.200000000000001" x2="24" y2="16.799999999999997" class="symbol"/>
+<path class="symbol" d="M 10.8 8.399999999999999 L 24 16.799999999999997 L 9.600000000000001 19.919999999999998"/>
+</g>
+<text class="label" x="83.3" y="35.0">NPN</text>
+<text class="value" x="83.3" y="227.0">2N2222</text>
+<circle cx="107.3" cy="80.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="107.3" y="68.0">C</text>
+<circle cx="35.3" cy="128.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="end" x="24.3" y="131.5">B</text>
+<circle cx="107.3" cy="176.0" r="3" fill="#64748b"/>
+<text class="pin" text-anchor="middle" x="107.3" y="195.0">E</text>
+</svg>
