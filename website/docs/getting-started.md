@@ -1,10 +1,166 @@
 ---
 title: Getting Started
-description: Install CircuitGen and create your first schematic.
+description: Install CircuitGen and make your first schematic.
 ---
+
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Getting Started
 
-Install CircuitGen with `pip install circuitgen`. The Python library works with netlists offline; natural-language generation needs a configured AI provider.
+<div className="docs-tldr"><strong>TL;DR</strong><p>Install with <code>python -m pip install circuitgen</code>. Run <code>circuit</code> to open the terminal app, or import <code>circuitgen</code> in Python. If setup fails, go to <a href="#troubleshooting">Troubleshooting</a> and run <code>python -m circuitgen doctor</code>.</p></div>
 
-This guide will show the complete setup and first render.
+CircuitGen is a Python library and CLI for generating circuit schematics from text descriptions or netlists.
+
+## Install
+
+CircuitGen requires Python 3.10 or newer. Install the library and CLI together:
+
+```sh
+python -m pip install circuitgen
+```
+
+You can also install into a virtual environment. `pipx install circuitgen` is an option if you want an isolated CLI installation.
+
+## Python library or CLI?
+
+Use the **Python library** when a script needs to generate, validate, or render a circuit and work with the returned netlist or SVG. Use the **interactive CLI** to describe a circuit, open JSON files, and choose settings in your terminal. The **direct CLI commands** do the same jobs from scripts or shell commands. Both interfaces share the same validation and rendering engine.
+
+## Generate your first schematic
+
+Create a schematic from a written circuit description. This requires a configured AI provider and its API key. Though each method below uses the same prompt, AI output may vary, so check its values and connections.
+
+<Tabs defaultValue="interactive" groupId="getting-started-generate">
+<TabItem value="interactive" label="Interactive CLI">
+
+Open the terminal app:
+
+```sh
+circuit
+```
+
+Select **Generate**, enter the prompt below, choose an output file, and start generation. The first launch lets you set up a provider; you can also configure it in Settings.
+
+**Prompt**
+
+```text
+A 9 V battery connected to a red LED through a 360 Ω resistor.
+```
+
+<div className="docs-schematic"><img className="docs-schematic--dark" src={useBaseUrl('/img/led-dark.svg')} alt="Example battery, resistor, and LED schematic" /><img className="docs-schematic--light" src={useBaseUrl('/img/led-light.svg')} alt="Example battery, resistor, and LED schematic" /></div>
+
+</TabItem>
+<TabItem value="command" label="Command Line">
+
+Pass the description directly. Replace the provider and model placeholders with values available to your account:
+
+```sh
+circuit generate "A 9 V battery connected to a red LED through a 360 Ω resistor." --provider YOUR_PROVIDER --model YOUR_MODEL_ID -o led.svg
+```
+
+<div className="docs-schematic"><img className="docs-schematic--dark" src={useBaseUrl('/img/led-dark.svg')} alt="Example battery, resistor, and LED schematic" /><img className="docs-schematic--light" src={useBaseUrl('/img/led-light.svg')} alt="Example battery, resistor, and LED schematic" /></div>
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+Pass the description to `generate()`. Replace both placeholders with your provider ID and a model available to your account:
+
+```python
+from circuitgen import generate
+
+result = generate(
+    "A 9 V battery connected to a red LED through a 360 Ω resistor.",
+    provider="YOUR_PROVIDER",  # Replace with your provider ID, such as "gemini".
+    model="YOUR_MODEL_ID",     # Replace with a model available to your key.
+    output="led.svg",
+)
+```
+
+<div className="docs-schematic"><img className="docs-schematic--dark" src={useBaseUrl('/img/led-dark.svg')} alt="Example battery, resistor, and LED schematic" /><img className="docs-schematic--light" src={useBaseUrl('/img/led-light.svg')} alt="Example battery, resistor, and LED schematic" /></div>
+
+</TabItem>
+</Tabs>
+
+The illustration shows the checked LED example netlist rendered by CircuitGen. It is a sample of the intended circuit, not a promise that every AI provider returns identical JSON.
+
+## Render and validate netlists
+
+CircuitGen can also check and draw a JSON netlist without an API key or internet access. Download this tested file, save it as `led.json`, and try either action:
+
+<a className="docs-download" href={useBaseUrl('/examples/led.json')} download="led.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" /></svg> Download led.json</a>
+
+<Tabs defaultValue="interactive" groupId="getting-started-netlist">
+<TabItem value="interactive" label="Interactive CLI">
+
+```sh
+circuit
+```
+
+Select **Render**, open `led.json`, and save the schematic. Then return home, select **Validate**, and open the same file to see its checks without creating another image.
+
+</TabItem>
+<TabItem value="command" label="Command Line">
+
+```sh
+circuit render led.json -o led.svg
+circuit validate led.json
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import json
+from pathlib import Path
+from circuitgen import from_netlist, validate
+
+netlist = json.loads(Path("led.json").read_text(encoding="utf-8"))
+result = from_netlist(netlist, output="led.svg")
+check = validate(netlist)
+print(check.valid, check.errors)
+```
+
+</TabItem>
+</Tabs>
+
+## Troubleshooting
+
+Start with the doctor command even if `circuit` will not launch:
+
+```sh
+python -m circuitgen doctor
+```
+
+It reports **PASS**, **WARNING**, or **FAIL** for Python, the installed package, the launcher, PATH, dependencies, configuration, credentials, and terminal. Read **Suggested Actions** under the summary. A warning can describe a limited feature, such as unavailable secure key storage; a failure needs attention.
+
+If the `circuit` command still will not run, `python -m circuitgen` launches the same interactive app through your current Python installation. The module name is **circuitgen**.
+
+### `circuit` is not found
+
+If **Console Launcher** passes but **PATH Resolution** fails or warns, the launcher exists but this terminal cannot find the intended one. On Windows, check before changing anything, then run setup if needed:
+
+```sh
+python -m circuitgen setup-path --check
+python -m circuitgen setup-path
+```
+
+Restart the terminal afterward. On macOS or Linux, add the installed scripts directory to PATH or use your environment's activation steps. `python -m circuitgen` can launch the app while PATH is being fixed.
+
+### Wrong Python environment
+
+If **Python Version**, **Python Environment Type**, or **CircuitGen Package** shows an unexpected version or location, activate the intended environment and install with its Python:
+
+```sh
+python -m pip install circuitgen
+```
+
+Run doctor again with that same `python` to confirm the package and launcher locations.
+
+### Missing dependencies or settings access
+
+If a **Dependency** check fails, try `python -m pip install --upgrade circuitgen`; if it remains broken, try `python -m pip install --force-reinstall circuitgen`. If **Config Directory** warns, check that the reported directory is writable. If **Credential Storage** warns, use the provider's environment variable instead of saving a key in Settings.
+
+### Provider or generation errors
+
+For an invalid or missing key, check the provider selected in Settings and its key or environment variable. If a model is unavailable or a quota is exhausted, check the provider account and choose an available model. If generation returns an invalid netlist, inspect the reported validation error and the generated connections; try a clearer description or a different model. Rendering and validation still work offline.

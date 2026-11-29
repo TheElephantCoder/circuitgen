@@ -146,3 +146,85 @@
   outline: 2px solid var(--ifm-color-emphasis-700);
   outline-offset: 3px;
 }
+
+.docs-schematic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 680px;
+}
+
+.docs-schematic .docs-schematic--light,
+[data-theme='light'] .docs-schematic .docs-schematic--dark {
+  display: none;
+}
+
+[data-theme='light'] .docs-schematic .docs-schematic--light {
+  display: block;
+}
+
+.docs-tldr {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #b6d4f5;
+  border-left: 3px solid #0969da;
+  border-radius: 4px;
+  background: #f0f6ff;
+}
+
+.docs-tldr strong {
+  color: #0757b3;
+}
+
+.docs-tldr p {
+  margin: 0.35rem 0 0;
+}
+
+[data-theme='dark'] .docs-tldr {
+  border-color: #355c86;
+  border-left-color: #79c0ff;
+  background: #142033;
+}
+
+[data-theme='dark'] .docs-tldr strong {
+  color: #a5d6ff;
+}
+
+.markdown a:not(.button),
+.theme-doc-markdown a:not(.pagination-nav__link),
+.docs-tldr a {
+  color: #0969da;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+[data-theme='dark'] .markdown a:not(.button),
+[data-theme='dark'] .theme-doc-markdown a:not(.pagination-nav__link),
+[data-theme='dark'] .docs-tldr a {
+  color: #79c0ff;
+}
+
+.docs-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.docs-download svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.theme-back-to-top-button {
+  display: none !important;
+}

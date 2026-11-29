@@ -5,8 +5,14 @@ import {dirname, resolve} from 'node:path';
 const websiteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = resolve(websiteRoot, '..');
 const imageDirectory = resolve(websiteRoot, 'static', 'img');
+const exampleDirectory = resolve(websiteRoot, 'static', 'examples');
 
 await mkdir(imageDirectory, {recursive: true});
+await mkdir(exampleDirectory, {recursive: true});
+
+for (const name of ['led.json', 'wheatstone.json', 'ne555.json', 'controller.json']) {
+  await copyFile(resolve(repositoryRoot, 'examples', name), resolve(exampleDirectory, name));
+}
 
 for (const name of [
   'icon-dark.svg',

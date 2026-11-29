@@ -7,6 +7,7 @@
 /static/img/favicon.svg
 /static/img/example-dark.svg
 /static/img/example-light.svg
+/static/examples/
 
 # Production
 /build
