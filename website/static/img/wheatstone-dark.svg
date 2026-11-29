@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 590" width="720" height="590" data-motif="wheatstone_diamond">
 <title>CircuitGen routed schematic</title>
 <style><![CDATA[
-.symbol{fill:none;stroke:#000000;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.mark{fill:#000000;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
-.wire{fill:none;stroke:#000000;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.junction{fill:#000000}
-.name{fill:#000000;font-family:Arial,sans-serif;font-size:17px;font-weight:700}
-.value{fill:#000000;font-family:Arial,sans-serif;font-size:13px}
+.symbol{fill:none;stroke:#F2F3F5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mark{fill:#F2F3F5;font-family:Arial,sans-serif;font-size:16px;text-anchor:middle}
+.wire{fill:none;stroke:#F2F3F5;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.junction{fill:#F2F3F5}
+.name{fill:#F2F3F5;font-family:Arial,sans-serif;font-size:17px;font-weight:700}
+.value{fill:#F2F3F5;font-family:Arial,sans-serif;font-size:13px}
 ]]></style>
 <path class="wire" data-net="TOP" d="M 88.00 241.00 L 88.00 98.00 L 410.00 98.00"/>
 <path class="wire" data-net="BOTTOM" d="M 88.00 337.00 L 88.00 480.00 L 410.00 480.00"/>
@@ -79,4 +79,4 @@
 <circle class="junction" data-net="BOTTOM" cx="410.00" cy="480.00" r="4"/>
 <circle class="junction" data-net="LEFT_MID" cx="232.00" cy="289.00" r="4"/>
 <circle class="junction" data-net="RIGHT_MID" cx="588.00" cy="289.00" r="4"/>
-<style>.symbol,.fill{stroke:#ffffff}.fill{fill:#ffffff}.wire{stroke:#ffffff}.junction{fill:#ffffff}.name,.label,.value,.pin,.mark{fill:#ffffff}</style></svg>
+</svg>

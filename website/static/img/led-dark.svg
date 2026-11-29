@@ -2,12 +2,12 @@
 <title>CircuitGen schematic</title>
 <desc>Automatically generated and geometrically validated two-terminal electrical schematic. Review before physical use.</desc>
 <style><![CDATA[
-.wire{stroke:#000000;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.symbol{stroke:#000000;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fill{fill:#000000;stroke:#000000;stroke-width:2}
-.label{fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
-.value{fill:#000000;font-family:Arial,Helvetica,sans-serif;font-size:14px;text-anchor:middle}
-.junction{fill:#000000}
+.wire{stroke:#F2F3F5;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.symbol{stroke:#F2F3F5;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fill{fill:#F2F3F5;stroke:#F2F3F5;stroke-width:2}
+.label{fill:#F2F3F5;font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:700;text-anchor:middle}
+.value{fill:#F2F3F5;font-family:Arial,Helvetica,sans-serif;font-size:14px;text-anchor:middle}
+.junction{fill:#F2F3F5}
 ]]></style>
 <line class="wire" x1="207.0" y1="92.0" x2="230.0" y2="92.0"/>
 <line class="wire" x1="322.0" y1="92.0" x2="345.0" y2="92.0"/>
@@ -49,4 +49,4 @@
 <text class="value" x="112" y="159">+</text>
 <text class="value" x="112" y="217">−</text>
 </g>
-<style>.symbol,.fill{stroke:#ffffff}.fill{fill:#ffffff}.wire{stroke:#ffffff}.junction{fill:#ffffff}.name,.label,.value,.pin,.mark{fill:#ffffff}</style></svg>
+</svg>
