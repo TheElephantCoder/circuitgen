@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: Install CircuitGen and make your first schematic.
+description: Install CircuitGen and create a circuit schematic with Python or the CLI. Learn about AI setup, offline netlist rendering, validation, and diagnostics.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

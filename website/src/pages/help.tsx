@@ -19,7 +19,7 @@ function ExternalLinkIcon(): ReactNode {
 
 export default function HelpPage(): ReactNode {
   return (
-    <Layout title="Help" description="Find CircuitGen resources and support.">
+    <Layout title="Help" description="Find CircuitGen troubleshooting, API, provider, component, netlist, CLI, and circuit example resources.">
       <main className={`${homepageStyles.main} ${styles.main}`}>
         <header className={styles.header}>
           <h1>Help</h1>

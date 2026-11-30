@@ -1,6 +1,6 @@
 ---
 title: Examples
-description: Download circuit netlists and view their schematics.
+description: Explore downloadable, rendered circuit netlists, including filters, rectifiers, amplifiers, timers, and Arduino circuits.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

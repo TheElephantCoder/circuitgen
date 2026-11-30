@@ -1,6 +1,6 @@
 ---
 title: Components
-description: Built-in component types, pins, and symbol previews.
+description: Look up CircuitGen built-in schematic symbols, supported component types, logical pins, and custom component rules.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

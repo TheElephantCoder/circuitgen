@@ -1,6 +1,6 @@
 ---
 title: Customization
-description: Choose export formats, schematic styles, and file behavior.
+description: Export schematics as SVG, PNG, or PDF and configure appearance, output paths, and saving behavior in Python or the CLI.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

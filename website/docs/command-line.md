@@ -1,6 +1,6 @@
 ﻿---
 title: Command Line
-description: Use CircuitGen's interactive terminal app and direct commands.
+description: Use the Circuit CLI to generate AI schematics, render and validate JSON netlists, manage settings, and troubleshoot installation.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

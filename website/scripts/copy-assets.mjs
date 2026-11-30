@@ -26,5 +26,8 @@ for (const name of [
   await copyFile(resolve(repositoryRoot, 'assets', name), resolve(imageDirectory, name));
 }
 
+await copyFile(resolve(repositoryRoot, 'assets', 'banner-light.png'),
+                resolve(imageDirectory, 'banner-light.png'));
+
 await copyFile(resolve(repositoryRoot, 'assets', 'icon-light.svg'),
                 resolve(imageDirectory, 'favicon.svg'));

@@ -23,6 +23,38 @@ const config: Config = {
   favicon: 'img/favicon.ico',
   headTags: [
     {
+      tagName: 'meta',
+      attributes: {property: 'og:type', content: 'website'},
+    },
+    {
+      tagName: 'meta',
+      attributes: {property: 'og:site_name', content: 'CircuitGen'},
+    },
+    {
+      tagName: 'script',
+      attributes: {type: 'application/ld+json'},
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'CircuitGen',
+        url: 'https://git-ishaan-kumar.github.io/circuitgen/',
+        description: 'Python circuit schematic generator and CLI for AI schematic generation, netlist-to-schematic conversion, automatic placement, and wire routing.',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Windows, macOS, Linux',
+        programmingLanguage: 'Python',
+        softwareRequirements: 'Python 3.10 or newer',
+        codeRepository: 'https://github.com/git-ishaan-kumar/circuitgen',
+        downloadUrl: 'https://pypi.org/project/circuitgen/',
+        license: 'https://github.com/git-ishaan-kumar/circuitgen/blob/main/LICENSE',
+        featureList: [
+          'Generate circuit schematics from text descriptions with a configured AI provider',
+          'Convert JSON netlists into schematics with automatic component placement and wire routing',
+          'Validate and render netlists offline',
+          'Export schematics as SVG, PNG, or PDF',
+        ],
+      }),
+    },
+    {
       tagName: 'link',
       attributes: {
         rel: 'icon',
@@ -51,6 +83,10 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           editUrl: 'https://github.com/git-ishaan-kumar/circuitgen/edit/main/website/',
         },
+        sitemap: {
+          filename: 'sitemap.xml',
+          ignorePatterns: ['**/search'],
+        },
         blog: false,
         theme: {
           customCss: './src/css/custom.css',
@@ -73,8 +109,12 @@ const config: Config = {
     ],
   ],
   themeConfig: {
+    image: 'img/banner-light.png',
     metadata: [
-      {name: 'keywords', content: 'CircuitGen, circuits, schematics, Python'},
+      {
+        name: 'keywords',
+        content: 'CircuitGen, Python circuit schematic generator, automatic circuit layout and routing, AI schematic generation, netlist-to-schematic conversion, circuit schematics, electronics',
+      },
     ],
     colorMode: {
       defaultMode: 'dark',

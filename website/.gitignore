@@ -7,10 +7,12 @@
 /static/img/favicon.svg
 /static/img/example-dark.svg
 /static/img/example-light.svg
+/static/img/banner-light.png
 /static/examples/
 
 # Production
 /build
+/seo-build
 
 # Generated files
 .docusaurus

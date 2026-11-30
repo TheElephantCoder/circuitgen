@@ -1,6 +1,6 @@
 ---
 title: Netlists
-description: Describe components and their connections in JSON.
+description: Build and validate JSON circuit netlists with component IDs, pin references, and connected nets for netlist-to-schematic conversion.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

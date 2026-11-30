@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "circuitgen"
 dynamic = ["version"]
-description = "A Python library and CLI for generating circuit schematics from text descriptions or netlists."
+description = "Python circuit schematic generator and CLI for AI schematic generation, netlist-to-schematic conversion, automatic layout, and wire routing."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -29,6 +29,10 @@ keywords = [
     "autorouting",
     "tui",
     "python-library",
+    "python-circuit-schematic-generator",
+    "ai-schematic-generation",
+    "netlist-to-schematic",
+    "automatic-circuit-layout",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

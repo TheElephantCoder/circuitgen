@@ -1,6 +1,6 @@
 ---
 title: AI Providers
-description: Configure an AI provider and model for circuit generation.
+description: Configure provider API keys and model IDs for AI circuit schematic generation in Python and the CircuitGen CLI.
 ---
 
 import Tabs from '@theme/Tabs';

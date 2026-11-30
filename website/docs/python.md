@@ -1,6 +1,6 @@
 ---
 title: Python
-description: Use CircuitGen in Python scripts.
+description: Use CircuitGen Python functions to generate schematics from descriptions or netlists, validate connections, render SVG, PNG, and PDF, and customize appearance.
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';
