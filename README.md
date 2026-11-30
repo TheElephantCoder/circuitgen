@@ -1,9 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
-    <img src="assets/banner-light.png" alt="CircuitGen" width="460">
-  </picture>
+  <img src="https://raw.githubusercontent.com/git-ishaan-kumar/circuitgen/main/assets/banner-dark.png#gh-dark-mode-only" alt="CircuitGen" width="460">
+  <img src="https://raw.githubusercontent.com/git-ishaan-kumar/circuitgen/main/assets/banner-light.png#gh-light-mode-only" alt="CircuitGen" width="460">
   <br>
   Generate circuit schematics from text descriptions or netlists.
 </p>
@@ -21,11 +18,8 @@
 CircuitGen is a Python library and CLI for generating circuit schematics from text descriptions or netlists.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/example-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/example-light.svg">
-    <img src="assets/example-light.svg" alt="Battery, resistor, and LED schematic generated with CircuitGen" width="440">
-  </picture>
+  <img src="https://raw.githubusercontent.com/git-ishaan-kumar/circuitgen/main/assets/example-dark.svg#gh-dark-mode-only" alt="Battery, resistor, and LED schematic generated with CircuitGen" width="440">
+  <img src="https://raw.githubusercontent.com/git-ishaan-kumar/circuitgen/main/assets/example-light.svg#gh-light-mode-only" alt="Battery, resistor, and LED schematic generated with CircuitGen" width="440">
 </p>
 
 
@@ -86,7 +80,7 @@ generate(
 ## Command-line interface
 
 <p align="center">
-  <img src="assets/cli-preview.png" alt="CircuitGen interactive command-line interface" width="680" style="border-radius:8px">
+  <img src="https://raw.githubusercontent.com/git-ishaan-kumar/circuitgen/main/assets/cli-preview.png" alt="CircuitGen interactive command-line interface" width="680" style="border-radius:8px">
 </p>
 
 
