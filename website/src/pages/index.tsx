@@ -50,7 +50,7 @@ export default function Home(): ReactNode {
   return (
     <Layout
       title="CircuitGen"
-      description="Python circuit schematic generator for AI schematic generation and offline netlist-to-schematic conversion, with automatic placement and wire routing.">
+      description="CircuitGen is a Python library and CLI for AI schematic generation from text descriptions and JSON netlist-to-schematic conversion, with automatic layout and wire routing.">
       <main className={styles.main}>
         <section className={styles.hero}>
           <div className={styles.brand}>

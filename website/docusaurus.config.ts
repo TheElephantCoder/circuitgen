@@ -23,6 +23,13 @@ const config: Config = {
   favicon: 'img/favicon.ico',
   headTags: [
     {
+      tagName: 'link',
+      attributes: {
+        rel: 'describedby',
+        href: '/circuitgen/llms.txt',
+      },
+    },
+    {
       tagName: 'meta',
       attributes: {property: 'og:type', content: 'website'},
     },
@@ -38,7 +45,7 @@ const config: Config = {
         '@type': 'SoftwareApplication',
         name: 'CircuitGen',
         url: 'https://git-ishaan-kumar.github.io/circuitgen/',
-        description: 'Python circuit schematic generator and CLI for AI schematic generation, netlist-to-schematic conversion, automatic placement, and wire routing.',
+        description: 'CircuitGen is a Python library and CLI for AI schematic generation from text descriptions and JSON netlist-to-schematic conversion, with automatic layout and wire routing.',
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Windows, macOS, Linux',
         programmingLanguage: 'Python',
