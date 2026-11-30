@@ -126,7 +126,7 @@ class TestProviderErrors(unittest.TestCase):
                                explicit_model="test-model", default_output_dir=".")
             with (patch.object(ConfigService, "load", return_value=config),
                   patch.object(CredentialService, "resolve_key", return_value=("test-key", "environment")),
-                  patch.object(ModelService, "discover_models", return_value=["gemini-2.5-flash"]),
+                  patch.object(ModelService, "discover_models", return_value=["test-model"]),
                   patch("circuitgen.tui.screens.generate.generate_netlist",
                         side_effect=ProviderRequestError("secret body", status=429, kind="quota")) as request):
                 app = CircuitGenApp()

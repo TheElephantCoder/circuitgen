@@ -95,8 +95,11 @@ def compact_candidates(placement: Placement) -> Iterator[Placement]:
     if len(placement.symbols) < 2 or len(placement.symbols) > 12:
         return
     seen = {tuple((cid, item.x, item.y) for cid, item in sorted(placement.symbols.items()))}
-    for axis, factor in (('x', 0.85), ('y', 0.85), ('x', 0.70), ('y', 0.70)):
-        candidate = _move_centers(placement, axis, factor)
+    # Gentle uniform compaction can find useful improvements that coarse
+    # single-axis moves skip, while retaining the original arrangement.
+    for factor in (0.98, 0.95, 0.90, 0.85):
+        candidate = _move_centers(placement, 'x', factor)
+        candidate = _move_centers(candidate, 'y', factor)
         fingerprint = tuple((cid, item.x, item.y) for cid, item in sorted(candidate.symbols.items()))
         if fingerprint not in seen and _separated(candidate):
             seen.add(fingerprint)

@@ -9,6 +9,7 @@ from textual.widgets import Select, Static
 
 from circuitgen.ai import ProviderRequestError
 from circuitgen.tui.app import CircuitGenApp
+from circuitgen.values import normalize_netlist_values
 from circuitgen.tui.screens.confirm_dialog import CreateDirectoryModal, OverwriteModal
 from circuitgen.tui.screens.generate import GenerateScreen, GenerationProgress
 from circuitgen.tui.screens.render import RenderSuccessScreen, ViewNetlistScreen
@@ -71,6 +72,9 @@ async def open_generate(app, pilot):
 
 def test_generate_saves_and_opens_netlist(config, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    expected_netlist = normalize_netlist_values(mock_netlist())
+    assert expected_netlist["components"][0]["value"] == "9 V"
+    assert expected_netlist["components"][1]["value"] == "330 Ω"
 
     async def run():
         app = CircuitGenApp()
@@ -87,7 +91,7 @@ def test_generate_saves_and_opens_netlist(config, tmp_path, monkeypatch):
             await app.workers.wait_for_complete()
             await select(app, pilot, "view_netlist")
             assert isinstance(app.screen, ViewNetlistScreen)
-            assert app.screen.netlist == mock_netlist()
+            assert app.screen.netlist == expected_netlist
             await select(app, pilot, "copy")
 
     with (
@@ -100,9 +104,9 @@ def test_generate_saves_and_opens_netlist(config, tmp_path, monkeypatch):
         asyncio.run(run())
     assert request.call_args.args == (PROMPT,)
     assert (tmp_path / "led.svg").read_text(encoding="utf-8").startswith("<svg")
-    assert json.loads((tmp_path / "led.json").read_text(encoding="utf-8")) == mock_netlist()
+    assert json.loads((tmp_path / "led.json").read_text(encoding="utf-8")) == expected_netlist
     viewer.assert_called_once_with(tmp_path / "led.svg")
-    assert json.loads(copy.call_args.args[0]) == mock_netlist()
+    assert json.loads(copy.call_args.args[0]) == expected_netlist
 
 
 def test_generate_displays_netlist_when_render_fails(config, tmp_path):

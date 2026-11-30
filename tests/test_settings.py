@@ -216,7 +216,7 @@ def test_provider_discovery_updates_draft(settings_env):
             await select(pilot, app, "example-model")
             assert app.screen is page
             assert page.query_one("#default-model", EnhancedInput).value == "example-model"
-            assert ConfigService.load().default_provider == "gemini"
+            assert ConfigService.load().default_provider == ""
             await select(pilot, app, "save")
             config = ConfigService.load(force_reload=True)
             assert (config.default_provider, config.explicit_model) == ("openai", "example-model")
@@ -272,6 +272,8 @@ def test_manual_model_id_must_be_listed(settings_env):
         app = CircuitGenApp()
         async with app.run_test() as pilot:
             app.push_screen(ProviderSettings())
+            await pilot.pause()
+            app.screen.query_one("#default-provider", Select).value = "gemini"
             await pilot.pause()
             field = app.screen.query_one("#default-model", EnhancedInput)
             field.value = "wrong-id"

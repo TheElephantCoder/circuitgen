@@ -282,9 +282,10 @@ class ProviderSettings(SettingsPage):
 
     def content(self) -> ComposeResult:
         yield Static("Default provider", classes="input-field-label")
+        selection = {"value": self.provider} if self.provider else {}
         yield Select(
             [(PROVIDER_DISPLAY_NAMES[provider], provider) for provider in list_providers()],
-            value=self.provider or Select.BLANK, allow_blank=True, id="default-provider",
+            allow_blank=True, id="default-provider", **selection,
         )
         yield Static("Model ID", classes="input-field-label")
         yield EnhancedInput(
