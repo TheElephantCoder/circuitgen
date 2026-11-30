@@ -100,15 +100,24 @@ def check_circuitgen_package() -> CheckResult:
             recommendation="Reinstall CircuitGen using: python -m pip install -e . or pip install circuitgen",
         )
 
+    code_version = getattr(circuitgen, "__version__", "unknown")
     try:
-        pkg_version = importlib.metadata.version("circuitgen")
+        metadata_version = importlib.metadata.version("circuitgen")
     except Exception:
-        pkg_version = getattr(circuitgen, "__version__", "unknown")
+        metadata_version = code_version
+
+    if metadata_version != code_version:
+        return CheckResult(
+            status="WARNING",
+            title="CircuitGen Package",
+            message=f"Source version v{code_version} differs from installed metadata v{metadata_version}",
+            recommendation="Reinstall CircuitGen with this Python to refresh package metadata.",
+        )
 
     return CheckResult(
         status="PASS",
         title="CircuitGen Package",
-        message=f"v{pkg_version} installed at {pkg_path}",
+        message=f"v{code_version} installed at {pkg_path}",
     )
 
 

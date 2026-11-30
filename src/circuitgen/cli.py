@@ -23,7 +23,7 @@ def get_version() -> str:
 
         return version("circuitgen")
     except Exception:
-        return "0.2.0"
+        return "unknown"
 
 
 def build_parser() -> argparse.ArgumentParser:

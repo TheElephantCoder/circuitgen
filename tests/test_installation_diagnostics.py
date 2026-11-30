@@ -320,12 +320,23 @@ class TestDoctorDiagnostics(unittest.TestCase):
         self.assertIn("Python Version", res.title)
 
     def test_check_package_and_resources(self):
-        pkg_res = check_circuitgen_package()
+        with patch("circuitgen.doctor.importlib.metadata.version", return_value=__version__):
+            pkg_res = check_circuitgen_package()
         self.assertEqual(pkg_res.status, "PASS")
+        self.assertIn(f"v{__version__}", pkg_res.message)
 
         res_res = check_package_resources()
         self.assertEqual(res_res.status, "PASS")
         self.assertIn("theme.tcss", res_res.message)
+
+    def test_check_package_warns_when_install_metadata_is_stale(self):
+        with patch("circuitgen.doctor.importlib.metadata.version", return_value="0.1.0"):
+            result = check_circuitgen_package()
+
+        self.assertEqual(result.status, "WARNING")
+        self.assertIn(f"v{__version__}", result.message)
+        self.assertIn("v0.1.0", result.message)
+        self.assertIn("Reinstall CircuitGen", result.recommendation)
 
     def test_check_runtime_dependencies(self):
         deps = check_runtime_dependencies()

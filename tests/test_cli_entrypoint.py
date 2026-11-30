@@ -15,6 +15,13 @@ from circuitgen.tui import CircuitGenApp
 
 
 class TestCLIEntrypoint(unittest.TestCase):
+    def test_build_metadata_uses_package_version_source(self):
+        from setuptools.config.pyprojecttoml import read_configuration
+
+        project_file = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        metadata = read_configuration(str(project_file), expand=True)
+        self.assertEqual(metadata["project"]["version"], __version__)
+
     def test_parser_version(self):
         parser = build_parser()
         with self.assertRaises(SystemExit) as cm:
