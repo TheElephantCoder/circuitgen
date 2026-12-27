@@ -58,7 +58,7 @@ export default function HelpPage(): ReactNode {
               <ul>
                 <li>
                   <Link
-                    to="https://github.com/git-ishaan-kumar/circuitgen/issues/new"
+                    to="https://github.com/ishaan-kumar0/circuitgen/issues/new"
                     target="_blank"
                     rel="noopener noreferrer">
                     Report an issue <ExternalLinkIcon />
@@ -66,7 +66,7 @@ export default function HelpPage(): ReactNode {
                 </li>
                 <li>
                   <Link
-                    to="https://github.com/git-ishaan-kumar/circuitgen/issues"
+                    to="https://github.com/ishaan-kumar0/circuitgen/issues"
                     target="_blank"
                     rel="noopener noreferrer">
                     Browse existing issues <ExternalLinkIcon />

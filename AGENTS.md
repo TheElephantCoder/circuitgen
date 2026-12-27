@@ -2,7 +2,7 @@
 
 CircuitGen is a Python library, CLI, and terminal UI for generating circuit schematics from text descriptions or JSON netlists. AI providers generate draft netlists, while validation, electrical checks, component placement, wire routing, rendering, and export are handled locally by deterministic code.
 
-This guide covers the repository's architecture, development workflow, testing requirements, and workspace conventions. For contribution and pull request guidelines, see [CONTRIBUTING.md](https://github.com/git-ishaan-kumar/circuitgen/blob/main/CONTRIBUTING.md).
+This guide covers the repository's architecture, development workflow, testing requirements, and workspace conventions. For contribution and pull request guidelines, see [CONTRIBUTING.md](https://github.com/ishaan-kumar0/circuitgen/blob/main/CONTRIBUTING.md).
 
 ## Repository Structure
 

@@ -215,14 +215,14 @@ Initial public prerelease of CircuitGen, originally developed as SchemAI.
 
 - Established automated engine tests and expanded validation coverage.
 
-[Unreleased]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.4.1...HEAD
-[1.4.1]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.4.0...v1.4.1
-[1.4.0]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.2.1...v1.3.0
-[1.2.1]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.2.0...v1.2.1
-[1.2.0]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.0.1...v1.1.0
-[1.0.1]: https://github.com/git-ishaan-kumar/circuitgen/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/git-ishaan-kumar/circuitgen/compare/v0.2.0...v1.0.0
-[0.2.0]: https://github.com/git-ishaan-kumar/circuitgen/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/git-ishaan-kumar/circuitgen/releases/tag/v0.1.0
+[Unreleased]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.2.1...v1.3.0
+[1.2.1]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/ishaan-kumar0/circuitgen/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/ishaan-kumar0/circuitgen/compare/v0.2.0...v1.0.0
+[0.2.0]: https://github.com/ishaan-kumar0/circuitgen/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/ishaan-kumar0/circuitgen/releases/tag/v0.1.0

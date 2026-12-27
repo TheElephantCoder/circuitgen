@@ -89,7 +89,7 @@ for net in result.netlist["nets"]:
     print(net["name"], net["pins"])
 ```
 
-CircuitGen screens the description, prepares the generation instructions, and sends a request to the selected provider. Gemini and Anthropic have separate request handlers. Several other providers use an OpenAI-compatible request format. The provider and model are selected separately, and the expected netlist schema stays the same. See [ai.py](https://github.com/git-ishaan-kumar/circuitgen/blob/v1.1.0/src/circuitgen/ai.py).
+CircuitGen screens the description, prepares the generation instructions, and sends a request to the selected provider. Gemini and Anthropic have separate request handlers. Several other providers use an OpenAI-compatible request format. The provider and model are selected separately, and the expected netlist schema stays the same. See [ai.py](https://github.com/ishaan-kumar0/circuitgen/blob/v1.1.0/src/circuitgen/ai.py).
 
 After parsing the response, CircuitGen normalizes component values and validates the netlist. For eligible failures, it sends validation feedback to the provider and requests a corrected netlist. It allows up to two correction attempts after the initial response. Retrying eligible temporary request failures is a separate option.
 

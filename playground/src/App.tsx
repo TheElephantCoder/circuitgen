@@ -607,8 +607,8 @@ export default function App() {
           <span>CircuitGen Playground</span>
         </div>
         <nav className="nav-links" aria-label="Main navigation">
-          <a href="https://git-ishaan-kumar.github.io/circuitgen/">Docs</a>
-          <a className="github-link" href="https://github.com/git-ishaan-kumar/circuitgen" aria-label="CircuitGen on GitHub" title="GitHub"><Icon name="github" size={23} /></a>
+          <a href="https://ishaan-kumar0.github.io/circuitgen/">Docs</a>
+          <a className="github-link" href="https://github.com/ishaan-kumar0/circuitgen" aria-label="CircuitGen on GitHub" title="GitHub"><Icon name="github" size={23} /></a>
           <button className="icon-button" title={`Switch to ${theme === "light" ? "dark" : "light"} theme`} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`} onClick={() => { const next = theme === "light" ? "dark" : "light"; themeRef.current = next; setTheme(next); if (sourceRef.current) void renderNetlist(sourceRef.current, settingsRef.current, next); }}>
             <Icon name={theme === "light" ? "moon" : "sun"} size={22} />
           </button>

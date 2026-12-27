@@ -135,9 +135,9 @@ const llms = [
   '## Project resources',
   '',
   '- [CircuitGen Playground](https://circuitgen.vercel.app/playground): Browser-based JSON netlist editor and schematic renderer with appearance customization and SVG, PNG, PDF, and JSON downloads. Netlist rendering needs no installation or API key.',
-  '- [GitHub repository](https://github.com/git-ishaan-kumar/circuitgen): Source code, releases, and issue tracker.',
+  '- [GitHub repository](https://github.com/ishaan-kumar0/circuitgen): Source code, releases, and issue tracker.',
   '- [PyPI project](https://pypi.org/project/circuitgen/): Package information and published distributions.',
-  '- [MIT License](https://github.com/git-ishaan-kumar/circuitgen/blob/main/LICENSE).',
+  '- [MIT License](https://github.com/ishaan-kumar0/circuitgen/blob/main/LICENSE).',
   '',
 ].join('\n');
 
@@ -157,9 +157,9 @@ const full = [
   '## Project resources',
   '',
   '- CircuitGen Playground: https://circuitgen.vercel.app/playground',
-  '- GitHub repository: https://github.com/git-ishaan-kumar/circuitgen',
+  '- GitHub repository: https://github.com/ishaan-kumar0/circuitgen',
   '- PyPI package: https://pypi.org/project/circuitgen/',
-  '- License: https://github.com/git-ishaan-kumar/circuitgen/blob/main/LICENSE',
+  '- License: https://github.com/ishaan-kumar0/circuitgen/blob/main/LICENSE',
   '',
 ].join('\n');
 

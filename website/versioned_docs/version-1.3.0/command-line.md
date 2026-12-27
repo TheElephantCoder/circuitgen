@@ -123,7 +123,7 @@ Open **Settings** from Home to configure these categories. Changes are saved on 
 
 ## Help
 
-Choose **Help** from Home for getting started instructions, keyboard shortcuts, example prompts, common troubleshooting tips, and command help. Select **Documentation** to open the [hosted documentation](https://git-ishaan-kumar.github.io/circuitgen/) or the GitHub repository.
+Choose **Help** from Home for getting started instructions, keyboard shortcuts, example prompts, common troubleshooting tips, and command help. Select **Documentation** to open the [hosted documentation](https://ishaan-kumar0.github.io/circuitgen/) or the GitHub repository.
 
 ## Direct commands
 

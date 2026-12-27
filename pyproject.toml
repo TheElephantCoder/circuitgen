@@ -51,7 +51,7 @@ dependencies = [
 circuit = "circuitgen.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/git-ishaan-kumar/circuitgen"
+Homepage = "https://github.com/ishaan-kumar0/circuitgen"
 
 # PACKAGE DISCOVERY
 

@@ -53,7 +53,7 @@ I put those calculations in the local renderer. It can reposition a symbol, reca
 
 <span id="from-schemai-to-a-library" />
 
-The [first routing engine](https://github.com/git-ishaan-kumar/circuitgen/commit/49f53c45854659ae660be2a3a51efe529165ac6d) preceded the Gemini integration. I originally called the project SchemAI. By the time I [renamed it to CircuitGen](https://github.com/git-ishaan-kumar/circuitgen/commit/6b92f78bcf1704a7cd9e85fa01e82981a388b9c2), it already included a general circuit model, reusable symbols, graph-based placement, wire routing, and electrical checks.
+The [first routing engine](https://github.com/ishaan-kumar0/circuitgen/commit/49f53c45854659ae660be2a3a51efe529165ac6d) preceded the Gemini integration. I originally called the project SchemAI. By the time I [renamed it to CircuitGen](https://github.com/ishaan-kumar0/circuitgen/commit/6b92f78bcf1704a7cd9e85fa01e82981a388b9c2), it already included a general circuit model, reusable symbols, graph-based placement, wire routing, and electrical checks.
 
 I kept the compact layout for supported series and parallel circuits as the general router developed. A battery, resistor, and LED fit in a single loop. A controller needs more space around individual pins, especially when several signals leave the same side of the symbol.
 
@@ -77,7 +77,7 @@ When I packaged CircuitGen as a Python library, I made the netlist available alo
 
 I used that separation again for the [engineering exports](/blog/engineering-exports). KiCad needs symbol positions, pin numbers, and junctions. SPICE needs device values and a list of connected nodes. Both exporters start with the validated netlist, so a SPICE export can proceed without finding a wire route.
 
-The [1.1.0 changelog](https://github.com/git-ishaan-kumar/circuitgen/blob/main/CHANGELOG.md) credits TheElephantCoder with 17 merged pull requests. That release added commands for symbol discovery and electrical rule checking. Both are useful when investigating a rejected netlist. The `circuit symbols` command lists supported component types, and `circuit erc` reports electrical findings separately from rendering.
+The [1.1.0 changelog](https://github.com/ishaan-kumar0/circuitgen/blob/main/CHANGELOG.md) credits TheElephantCoder with 17 merged pull requests. That release added commands for symbol discovery and electrical rule checking. Both are useful when investigating a rejected netlist. The `circuit symbols` command lists supported component types, and `circuit erc` reports electrical findings separately from rendering.
 
 The documentation and [browser playground](/blog/circuitgen-in-the-browser) share example netlists with the repository. An edited example can be downloaded as JSON and rendered again with the local CLI.
 

@@ -54,4 +54,4 @@ Short, lowercase conventional commit messages are preferred. For example:
 
 ## License
 
-All contributions to CircuitGen are licensed under the [MIT License](https://github.com/git-ishaan-kumar/circuitgen/blob/main/LICENSE).
+All contributions to CircuitGen are licensed under the [MIT License](https://github.com/ishaan-kumar0/circuitgen/blob/main/LICENSE).

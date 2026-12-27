@@ -56,7 +56,7 @@ The engine can look up the terminals in a net or find the net for a terminal. Fo
 
 <span id="what-can-go-wrong-before-drawing" />
 
-The `validate_model()` function resolves symbols, checks terminal references, and constructs a `CircuitModel`. It rejects a pin assigned to multiple nets. See [engine.py](https://github.com/git-ishaan-kumar/circuitgen/blob/v1.1.0/src/circuitgen/engine.py).
+The `validate_model()` function resolves symbols, checks terminal references, and constructs a `CircuitModel`. It rejects a pin assigned to multiple nets. See [engine.py](https://github.com/ishaan-kumar0/circuitgen/blob/v1.1.0/src/circuitgen/engine.py).
 
 Removing `C1.b` from `RETURN` leaves a structurally valid reference to `V1.n`. Electrical rule checking (ERC) can flag the unused capacitor pin and dangling net. Python's `validate()` reports structural validity and includes a separate electrical report for valid models. Calculating the filter's attenuation requires electrical analysis with source and load assumptions.
 
@@ -81,7 +81,7 @@ The general SVG path checks for supported circuit patterns before routing. Exact
 
 <span id="where-to-put-the-symbols" />
 
-The placement algorithm builds a graph of components based on shared nets. The graph identifies disconnected groups and helps arrange related components in layers independently of their order in the JSON array. The engine also considers placements for controllers, integrated circuits, and functional blocks. For multi-pin symbols, the sides from which signals exit affect routing. See [placement.py](https://github.com/git-ishaan-kumar/circuitgen/blob/v1.1.0/src/circuitgen/placement.py).
+The placement algorithm builds a graph of components based on shared nets. The graph identifies disconnected groups and helps arrange related components in layers independently of their order in the JSON array. The engine also considers placements for controllers, integrated circuits, and functional blocks. For multi-pin symbols, the sides from which signals exit affect routing. See [placement.py](https://github.com/ishaan-kumar0/circuitgen/blob/v1.1.0/src/circuitgen/placement.py).
 
 The initial filter placement puts the source, resistor, and capacitor in a row. Dashed lines indicate intended connections. These guides can be diagonal or intersect symbols.
 
@@ -98,7 +98,7 @@ Symbol rotation and mirroring change each pin's position in the drawing. The rou
 
 <span id="finding-a-path-for-a-wire" />
 
-The mesh router builds horizontal and vertical tracks from regularly spaced coordinates, exact pin positions, and nearby half-unit offsets. Including the pin coordinates allows routes to meet terminals that fall between the regular tracks. See [routing.py](https://github.com/git-ishaan-kumar/circuitgen/blob/v1.1.0/src/circuitgen/routing.py).
+The mesh router builds horizontal and vertical tracks from regularly spaced coordinates, exact pin positions, and nearby half-unit offsets. Including the pin coordinates allows routes to meet terminals that fall between the regular tracks. See [routing.py](https://github.com/ishaan-kumar0/circuitgen/blob/v1.1.0/src/circuitgen/routing.py).
 
 Manhattan distance is the sum of horizontal and vertical distances between two points. It is a lower bound for the length of an orthogonal wire. A component body can block the shortest path and require a longer route around it.
 
@@ -136,7 +136,7 @@ A junction joins wires on the same net. CircuitGen draws a wire jump to distingu
 
 `verify_display_connectivity()` checks that displayed paths reach the correct terminals and form a continuous connection for each net. Geometry checks also reject wires through component bodies, contact with unrelated pins, and invalid intersections.
 
-The integration test compares the routed pin mapping with the original JSON. This catches changes that produce internally consistent wire paths for the wrong connections. See [test_example_integration.py](https://github.com/git-ishaan-kumar/circuitgen/blob/v1.1.0/tests/test_example_integration.py).
+The integration test compares the routed pin mapping with the original JSON. This catches changes that produce internally consistent wire paths for the wrong connections. See [test_example_integration.py](https://github.com/ishaan-kumar0/circuitgen/blob/v1.1.0/tests/test_example_integration.py).
 
 ## Rendering and export
 
@@ -156,7 +156,7 @@ circuit render filter.json -o filter.svg
 circuit render filter.json --optimize -o alternative.svg
 ```
 
-The default router compares a bounded set of candidates. It can also refine a verified general layout for networks of four to eight components. The `--optimize` flag expands the search, so both commands can produce the same drawing. The scoring function considers wire length, bends, area, routed labels, and crossings. A failed candidate cannot replace a verified layout. See [optimization.py](https://github.com/git-ishaan-kumar/circuitgen/blob/v1.1.0/src/circuitgen/optimization.py).
+The default router compares a bounded set of candidates. It can also refine a verified general layout for networks of four to eight components. The `--optimize` flag expands the search, so both commands can produce the same drawing. The scoring function considers wire length, bends, area, routed labels, and crossings. A failed candidate cannot replace a verified layout. See [optimization.py](https://github.com/ishaan-kumar0/circuitgen/blob/v1.1.0/src/circuitgen/optimization.py).
 
 ## Netlist and schematic files
 

@@ -73,7 +73,7 @@ If there are multiple installations, run `where.exe circuit` on Windows or `comm
 | DEB or RPM | Install the newer package with the same package manager. | Use `sudo apt remove circuitgen` or `sudo dnf remove circuitgen`. |
 | Portable archive | Extract the new version into a separate folder and update PATH if needed. | Remove the extracted folder and its PATH entry, if added. |
 
-There is no macOS PKG installer in the current packaging plan. macOS users can install the Cask from the [Homebrew tap](https://github.com/git-ishaan-kumar/homebrew-circuitgen) or use the portable archive.
+There is no macOS PKG installer in the current packaging plan. macOS users can install the Cask from the [Homebrew tap](https://github.com/ishaan-kumar0/homebrew-circuitgen) or use the portable archive.
 
 ## Python library or CLI?
 

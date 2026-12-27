@@ -13,7 +13,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-PACKAGE_ID = "io.github.git-ishaan-kumar.circuitgen"
+PACKAGE_ID = "io.github.ishaan-kumar0.circuitgen"
 
 
 def verify_launcher(path: Path, system: str, arch: str) -> None:

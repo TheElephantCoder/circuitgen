@@ -6,7 +6,7 @@ Security fixes are prioritized for the latest stable release of CircuitGen. Usin
 
 ## Reporting a Vulnerability
 
-If you find a security vulnerability, please [report it privately on GitHub](https://github.com/git-ishaan-kumar/circuitgen/security/advisories/new) instead of opening a public issue.
+If you find a security vulnerability, please [report it privately on GitHub](https://github.com/ishaan-kumar0/circuitgen/security/advisories/new) instead of opening a public issue.
 
 Include the following:
 

@@ -12,8 +12,8 @@ from textual.widgets import Header, Static
 from ..._netlist_json import format_json
 from ..widgets import MenuItem, SelectableMenu
 
-DOCUMENTATION_URL = "https://git-ishaan-kumar.github.io/circuitgen/"
-REPOSITORY_URL = "https://github.com/git-ishaan-kumar/circuitgen"
+DOCUMENTATION_URL = "https://ishaan-kumar0.github.io/circuitgen/"
+REPOSITORY_URL = "https://github.com/ishaan-kumar0/circuitgen"
 
 
 LED_NETLIST = {

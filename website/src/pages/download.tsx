@@ -48,8 +48,8 @@ function setupMethodName(method: InstallMethod): string {
 }
 
 const homebrewInstallCommand = [
-  'brew tap git-ishaan-kumar/circuitgen',
-  'brew trust --cask git-ishaan-kumar/circuitgen/circuitgen',
+  'brew tap ishaan-kumar0/circuitgen',
+  'brew trust --cask ishaan-kumar0/circuitgen/circuitgen',
   'brew install --cask circuitgen',
 ];
 
