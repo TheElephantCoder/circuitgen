@@ -10,6 +10,7 @@ const logoDark = path.join(repository, "assets", "icon-dark.svg");
 const ogImage = path.join(repository, "assets", "og-image.png");
 const exampleNames = [
   "led",
+  "voltage_divider",
   "rc_low_pass",
   "bridge_rectifier",
   "transistor_switch",

@@ -244,6 +244,13 @@ def test_ngspice_dc_operating_point(loop, tmp_path):
     assert values == pytest.approx([9, 3, -0.006])
 
 
+def test_ngspice_voltage_divider_example(tmp_path):
+    result = deck(load_netlist("examples/voltage_divider.json"), "GND")
+    output = result.net_map["VOUT"]
+    [voltage] = _simulate(tmp_path, result, f".op\n.print op v({output})")
+    assert voltage == pytest.approx(3)
+
+
 def test_ngspice_ac_cutoff(rc, tmp_path):
     frequency = 1 / (2 * math.pi * 1600 * 100e-9)
     result = deck(rc, "RETURN", {"V1": 0})

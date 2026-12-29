@@ -12,6 +12,7 @@ from circuitgen.routing import route_model, verify_display_connectivity
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTED_EXAMPLES = (
     "led.json",
+    "voltage_divider.json",
     "rc_low_pass.json",
     "bridge_rectifier.json",
     "transistor_switch.json",

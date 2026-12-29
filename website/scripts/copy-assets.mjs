@@ -11,8 +11,9 @@ await mkdir(imageDirectory, {recursive: true});
 await mkdir(exampleDirectory, {recursive: true});
 
 for (const name of [
-  'led.json', 'rc_low_pass.json', 'bridge_rectifier.json', 'transistor_switch.json',
-  'wheatstone.json', 'noninverting_opamp.json', 'ne555.json', 'controller.json',
+  'led.json', 'voltage_divider.json', 'rc_low_pass.json', 'bridge_rectifier.json',
+  'transistor_switch.json', 'wheatstone.json', 'noninverting_opamp.json',
+  'ne555.json', 'controller.json',
 ]) {
   await copyFile(resolve(repositoryRoot, 'examples', name), resolve(exampleDirectory, name));
 }

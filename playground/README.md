@@ -14,7 +14,7 @@ npm run dev
 npm run build
 ```
 
-The development server serves the frontend below `/playground/` and proxies `/api` to `http://127.0.0.1:8000`. The editor loads the eight checked-in examples, supports editing, formatting, importing, and JSON downloads, and sends explicit render requests to the local Python API. The preview shows the deterministic CircuitGen render for the current netlist and customization settings. All downloads require a current successful render. Editing the circuit or starting a new request invalidates pending downloads. Import accepts UTF-8 JSON files up to 64 KiB. KiCad and SPICE are download-only formats. Example JSON and gallery thumbnails are copied from canonical repository sources by `npm run copy-assets`; generated copies are ignored by Git.
+The development server serves the frontend below `/playground/` and proxies `/api` to `http://127.0.0.1:8000`. The editor loads the built-in examples, supports editing, formatting, importing, and JSON downloads, and sends explicit render requests to the local Python API. The preview shows the deterministic CircuitGen render for the current netlist and customization settings. All downloads require a current successful render. Editing the circuit or starting a new request invalidates pending downloads. Import accepts UTF-8 JSON files up to 64 KiB. KiCad and SPICE are download-only formats. Example JSON and gallery thumbnails are copied from canonical repository sources by `npm run copy-assets`; generated copies are ignored by Git.
 
 ## Local development
 

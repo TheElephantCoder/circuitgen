@@ -33,6 +33,19 @@ A 9 V battery drives a red LED through a 360 Ω resistor. This shows a complete 
   <img className="docs-schematic--light" src={useBaseUrl('/img/led-light.svg')} alt="Battery, resistor, and LED in a loop" />
 </div>
 
+## Voltage divider
+
+<span className="docs-gallery-meta">3 components · 3 nets</span>
+
+R1 (2 kΩ) and R2 (1 kΩ) are in series across a 9 V battery. Measure `VOUT` at their junction relative to the negative terminal (`GND`). With no load, `VOUT = 9 V × R2 / (R1 + R2) = 3 V`.
+
+<a className="docs-download" href={useBaseUrl('/examples/voltage_divider.json')} download="voltage_divider.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 12v2h10v-2" /></svg> Download voltage_divider.json</a>
+
+<div className="docs-schematic docs-gallery-schematic">
+  <img className="docs-schematic--dark" src={useBaseUrl('/img/voltage_divider-dark.svg')} alt="9 V battery with a 2 kΩ resistor and a 1 kΩ resistor in series" />
+  <img className="docs-schematic--light" src={useBaseUrl('/img/voltage_divider-light.svg')} alt="9 V battery with a 2 kΩ resistor and a 1 kΩ resistor in series" />
+</div>
+
 ## RC low-pass filter
 
 <span className="docs-gallery-meta">3 components · 3 nets</span>

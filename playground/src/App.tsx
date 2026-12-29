@@ -38,6 +38,7 @@ type IconName = "github" | "moon" | "sun" | "examples" | "upload" | "sliders" | 
 
 const examples: Example[] = [
   { id: "led", name: "LED Indicator" },
+  { id: "voltage_divider", name: "Voltage Divider" },
   { id: "rc_low_pass", name: "RC Low-Pass Filter" },
   { id: "bridge_rectifier", name: "Full-Wave Bridge Rectifier" },
   { id: "transistor_switch", name: "Transistor Switch" },
