@@ -4,6 +4,10 @@ All notable changes to CircuitGen are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- DC operating-point analysis by modified nodal analysis: `dc_operating_point()` in Python and `circuit dc` on the command line solve node voltages and component currents for resistors, DC voltage/current sources, capacitors (open at DC), inductors (shorts at DC), and ground markers, with structured errors for unsupported components, floating nets, and singular circuits.
+
 ## [1.4.1] - 2026-12-26
 
 ### Added
