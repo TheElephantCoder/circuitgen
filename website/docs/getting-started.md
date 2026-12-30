@@ -61,6 +61,8 @@ The welcome window has six actions. **Generate** creates a draft netlist from a 
 
 **Render** opens a JSON netlist and displays its schematic. **Validate** shows structure diagnostics and electrical rule findings. Both work offline.
 
+Once a netlist is open in the workspace, **Bill of materials** lists its items alongside unknown and excluded parts, with optional E6, E12, E24, or E96 preferred-value suggestions, and saves the table as CSV or JSON. **Export…** (also in the **File** menu) writes the current netlist as an SVG, PNG, or PDF schematic, a JSON netlist, an editable KiCad schematic (`.kicad_sch`), or a SPICE netlist (`.cir`); SPICE offers a reference-net field (needed when the circuit has no ground symbol) and asks for a small-signal AC phase per AC source. Exports start from the saved default format and schematic style, respect the saved overwrite-confirmation preference, and never replace the open netlist itself. Both work offline from the open document.
+
 Click a file in **Recent Circuits**, or select it and press Enter, to reopen it directly in the workspace. The list is saved under the CircuitGen configuration directory. Right-click a file to remove it, or use **Clear list** to remove all entries. These actions only change the list. Use **Welcome** in the workspace to return to the start screen, and use **View** to switch between light and dark themes.
 
 Use `circuit` for the terminal interface or `import circuitgen` in Python. Both work with the standard install.

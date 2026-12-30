@@ -15,7 +15,10 @@ from PySide6.QtWidgets import (
     QPushButton, QVBoxLayout, QWidget,
 )
 
-from .dialogs import HelpDialog, OperationDialog, SchematicDialog, SettingsDialog, TextDialog
+from .dialogs import (
+    BomDialog, ExportDialog, HelpDialog, OperationDialog, SchematicDialog,
+    SettingsDialog, TextDialog,
+)
 from .iconography import lucide_icon
 from .recents import Recents
 from .welcome import Welcome
@@ -98,16 +101,24 @@ class MainWindow(QMainWindow):
         card_layout.addSpacing(SPACE)
         card_layout.addWidget(self.open_button, alignment=Qt.AlignmentFlag.AlignLeft)
         workspace_controls = QHBoxLayout()
+        self.document_buttons: dict[str, QPushButton] = {}
         for label, callback in (
             ("Schematic", self._render_current),
             ("Electrical checks", self._show_checks),
+            ("Bill of materials", self._show_bom),
+            ("Export…", self._show_export),
             ("Welcome", self._show_welcome),
         ):
             button = QPushButton(label)
             button.setProperty("variant", "secondary")
             if label == "Schematic":
                 button.setIcon(lucide_icon("eye"))
+            elif label == "Export…":
+                button.setIcon(lucide_icon("save"))
             button.clicked.connect(callback)
+            if label != "Welcome":
+                button.setEnabled(False)
+                self.document_buttons[label] = button
             workspace_controls.addWidget(button)
         workspace_controls.addStretch()
         card_layout.addLayout(workspace_controls)
@@ -134,6 +145,14 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(scroll)
 
         file_menu = self.menuBar().addMenu("&File")
+        self.bom_action = file_menu.addAction("Bill of materials")
+        self.bom_action.triggered.connect(self._show_bom)
+        self.export_action = file_menu.addAction("&Export…")
+        self.export_action.setShortcut(QKeySequence("Ctrl+E"))
+        self.export_action.triggered.connect(self._show_export)
+        for action in (self.bom_action, self.export_action):
+            action.setEnabled(False)
+        file_menu.addSeparator()
         quit_action = file_menu.addAction("&Quit")
         quit_action.setShortcut(
             QKeySequence("Alt+F4") if sys.platform == "win32" else QKeySequence.StandardKey.Quit
@@ -240,6 +259,29 @@ class MainWindow(QMainWindow):
             dialog.viewer.setPlainText(text)
         self._show_dialog("Validate", lambda: TextDialog(self, "Electrical checks", text))
 
+    def _show_document_dialog(self, key: str, dialog_type) -> None:
+        if self.document is None or self.tasks.busy:
+            return
+        dialog = self.dialogs.get(key)
+        if dialog is not None and dialog.document is not self.document:
+            if isinstance(dialog, ExportDialog) and dialog.tasks.busy:
+                self.statusBar().showMessage(
+                    "Wait for the current export to finish before exporting another netlist.")
+                dialog.show()
+                dialog.raise_()
+                dialog.activateWindow()
+                return
+            dialog.close()
+        self._show_dialog(key, lambda: dialog_type(self, self.document))
+
+    @Slot()
+    def _show_bom(self) -> None:
+        self._show_document_dialog("BOM", BomDialog)
+
+    @Slot()
+    def _show_export(self) -> None:
+        self._show_document_dialog("Export", ExportDialog)
+
     @Slot()
     def _render_current(self) -> None:
         if self.document is None or self.tasks.busy:
@@ -263,6 +305,10 @@ class MainWindow(QMainWindow):
             self._show_error("\n".join(document.validation.errors))
             return
         self.document = document
+        for button in self.document_buttons.values():
+            button.setEnabled(not self.tasks.busy)
+        for action in (self.bom_action, self.export_action):
+            action.setEnabled(not self.tasks.busy)
         self.document_title.setText(document.path.name)
         summary = (
             f"{len(document.netlist['components'])} components, {len(document.netlist['nets'])} nets\n"
@@ -294,6 +340,10 @@ class MainWindow(QMainWindow):
     def _set_busy(self, busy: bool) -> None:
         self.open_button.setDisabled(busy)
         self.welcome.setDisabled(busy)
+        for button in self.document_buttons.values():
+            button.setEnabled(not busy and self.document is not None)
+        for action in (self.bom_action, self.export_action):
+            action.setEnabled(not busy and self.document is not None)
         if not busy and self._render_after_load:
             self._render_after_load = False
             self._render_current()
@@ -303,8 +353,9 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Checking netlist...")
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self.tasks.busy or any(isinstance(dialog, OperationDialog) and dialog.tasks.busy
-                                  for dialog in self.dialogs.values()):
+        if self.tasks.busy or any(
+                isinstance(dialog, (OperationDialog, ExportDialog)) and dialog.tasks.busy
+                for dialog in self.dialogs.values()):
             self.statusBar().showMessage("Wait for the current operation to finish before closing.")
             event.ignore()
             return

@@ -253,7 +253,10 @@ def test_welcome_theme_and_small_window(qt_app):
         qt_app.processEvents()
         assert not window.centralWidget().horizontalScrollBar().isVisible()
         assert window.welcome.action_rows[0].isVisible()
-        assert [action.text() for action in window.menuBar().actions()[0].menu().actions()] == ["&Quit"]
+        assert [action.text() for action in window.menuBar().actions()[0].menu().actions()] == [
+            "Bill of materials", "&Export…", "", "&Quit"]
+        assert not window.bom_action.isEnabled()
+        assert not window.export_action.isEnabled()
         assert window.theme_action.text() == "Switch to dark theme"
         assert not window.theme_action.isCheckable()
         assert not window.welcome.clear.isEnabled()
@@ -324,6 +327,226 @@ def test_generate_and_edit_dialog_use_engine_and_save(qt_app, tmp_path, monkeypa
         assert window.document.path == output
         assert source.read_bytes() == EXAMPLE.read_bytes()
     finally:
+        window.close()
+        window.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_desktop_export_core_without_qt(tmp_path):
+    """BOM/export helpers stay usable (and testable) without a GUI stack."""
+    import csv
+    import io
+    import json
+
+    from circuitgen import bom
+    from circuitgen.desktop.exports import (
+        ac_source_ids, bom_counts, bom_destination, bom_rows, export_document,
+        export_formats, parse_phases, save_bom,
+    )
+
+    document = open_document(EXAMPLE)
+    result = bom(document.netlist, series="E24")
+    rows = bom_rows(result)
+    assert bom_counts(result) == (2, 1, 0)
+    assert ("Item", "resistor", 1, "R1", "360 Ω", "360 Ω",
+            "E24 suggestion: 360 Ω (+0%)") in rows
+    assert ("Unknown", "battery", 1, "V1", "9 V", "",
+            "Physical status is ambiguous") in rows
+    assert [target.name for target in export_formats()] == [
+        "svg", "png", "pdf", "json", "kicad", "spice"]
+    assert ac_source_ids(document.netlist) == []
+    assert parse_phases({"V1": " -90 "}) == {"V1": -90.0}
+    for bad in ("", "north", "nan", "inf"):
+        with pytest.raises(ValueError, match="phase"):
+            parse_phases({"V1": bad})
+
+    csv_path = save_bom(result, tmp_path / "led.bom", "csv", source=EXAMPLE)
+    assert csv_path.name == "led.bom.csv"
+    parsed = list(csv.DictReader(io.StringIO(csv_path.read_text(encoding="utf-8"))))
+    assert {row["kind"] for row in parsed} == {"led", "resistor", "battery"}
+    with pytest.raises(ValueError, match="already exists"):
+        save_bom(result, csv_path, "csv")
+    json_path = save_bom(result, tmp_path / "led.bom.csv", "json", source=EXAMPLE)
+    assert json_path.name == "led.bom.json"
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    assert payload["series"] == "E24" and payload["unknown"][0]["kind"] == "battery"
+    assert bom_destination(tmp_path / "x.txt", "csv").name == "x.txt.csv"
+    with pytest.raises(ValueError, match="CSV or JSON"):
+        save_bom(result, tmp_path / "x.txt", "txt")
+
+    source = tmp_path / "source.json"
+    source.write_bytes(EXAMPLE.read_bytes())
+    for save in (
+        lambda: save_bom(result, source, "json", overwrite=True, source=source),
+        lambda: export_document(document.netlist, source, "json",
+                                overwrite=True, source=source),
+    ):
+        with pytest.raises(ValueError, match="preserve the original"):
+            save()
+    assert source.read_bytes() == EXAMPLE.read_bytes()
+
+    svg = export_document(document.netlist, tmp_path / "led", "svg", source=source)
+    assert svg.output_path.name == "led.svg"
+    assert svg.output_path.read_text(encoding="utf-8").lstrip().startswith("<")
+    png = export_document(document.netlist, tmp_path / "led.png", "png")
+    assert png.output_path.read_bytes().startswith(b"\x89PNG")
+    pdf = export_document(document.netlist, tmp_path / "led.pdf", "pdf")
+    assert pdf.output_path.read_bytes().startswith(b"%PDF")
+    kicad = export_document(document.netlist, tmp_path / "led.kicad_sch", "kicad")
+    assert "(kicad_sch" in kicad.output_path.read_text(encoding="utf-8")
+    from circuitgen import ExportError
+
+    with pytest.raises(ExportError, match="conflicts"):
+        export_document(document.netlist, tmp_path / "led.png", "svg")
+    with pytest.raises(ExportError, match="already exists"):
+        export_document(document.netlist, svg.output_path, "svg")
+
+    rc = open_document(EXAMPLE.with_name("rc_low_pass.json"))
+    assert ac_source_ids(rc.netlist) == ["V1"]
+    spice = export_document(rc.netlist, tmp_path / "rc.cir", "spice",
+                            reference_net="RETURN", ac_phases={"V1": 0.0})
+    text = spice.output_path.read_text(encoding="utf-8")
+    assert "V1 1 0" in text and ".end" in text
+
+
+def test_desktop_bom_dialog_table_series_and_save(qt_app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    from circuitgen.desktop.window import MainWindow
+
+    source = tmp_path / "led.json"
+    source.write_bytes(EXAMPLE.read_bytes())
+    window = MainWindow()
+    window.show()
+    try:
+        assert not window.document_buttons["Bill of materials"].isEnabled()
+        window._show_bom()
+        assert "BOM" not in window.dialogs
+        assert window.open_file(source)
+        wait_until(lambda: not window.tasks.busy)
+        assert window.document_buttons["Bill of materials"].isEnabled()
+        assert window.bom_action.isEnabled()
+        window.document_buttons["Bill of materials"].click()
+        dialog = window.dialogs["BOM"]
+        cells = [[dialog.table.item(row, column).text()
+                  for column in range(dialog.table.columnCount())]
+                 for row in range(dialog.table.rowCount())]
+        assert ["Unknown", "battery", "1", "V1", "9 V", "",
+                "Physical status is ambiguous"] in cells
+        assert dialog.status.text() == "2 item(s), 1 unknown, 0 excluded."
+        dialog.series.setCurrentIndex(dialog.series.findData("E24"))
+        cells = [[dialog.table.item(row, column).text()
+                  for column in range(dialog.table.columnCount())]
+                 for row in range(dialog.table.rowCount())]
+        assert any("E24 suggestion: 360 Ω" in row[-1] for row in cells)
+
+        output = tmp_path / "led.bom.csv"
+        monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                            lambda *args, **kwargs: (str(output), ""))
+        dialog.save_csv.click()
+        assert dialog.status.text() == f"Saved {output}"
+        assert "resistor" in output.read_text(encoding="utf-8")
+
+        # Declining the overwrite prompt keeps the existing file untouched.
+        before = output.read_bytes()
+        monkeypatch.setattr(QMessageBox, "question",
+                            lambda *args, **kwargs: QMessageBox.StandardButton.No)
+        dialog.save_csv.click()
+        assert "existing file was kept" in dialog.status.text()
+        assert output.read_bytes() == before
+        monkeypatch.setattr(QMessageBox, "question",
+                            lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
+        dialog.save_csv.click()
+        assert dialog.status.text() == f"Saved {output}"
+
+        # The source netlist itself is never a BOM destination.
+        monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                            lambda *args, **kwargs: (str(source), ""))
+        dialog.save_json.click()
+        assert "preserve the original" in dialog.status.text()
+        assert source.read_bytes() == EXAMPLE.read_bytes()
+
+        # Opening another netlist replaces the stale BOM dialog.
+        assert window.open_file(EXAMPLE)
+        wait_until(lambda: not window.tasks.busy)
+        window.document_buttons["Bill of materials"].click()
+        assert window.dialogs["BOM"].document.path == EXAMPLE
+    finally:
+        from PySide6.QtCore import QCoreApplication, QEvent
+
+        window.close()
+        window.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_desktop_export_dialog_formats_and_spice(qt_app, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    from circuitgen.desktop.window import MainWindow
+    from circuitgen.tui.services.config import AppConfig, ConfigService
+
+    monkeypatch.setattr(ConfigService, "load",
+                        lambda: AppConfig(output_format="kicad"))
+    source = tmp_path / "rc.json"
+    source.write_bytes(EXAMPLE.with_name("rc_low_pass.json").read_bytes())
+    window = MainWindow()
+    window.show()
+    try:
+        assert not window.export_action.isEnabled()
+        assert window.open_file(source)
+        wait_until(lambda: not window.tasks.busy)
+        assert window.export_action.isEnabled()
+        window.export_action.trigger()
+        dialog = window.dialogs["Export"]
+        assert [dialog.format.itemData(i) for i in range(dialog.format.count())] == [
+            "svg", "png", "pdf", "json", "kicad", "spice"]
+        assert dialog.selected_format == "kicad"  # saved default
+        assert not dialog.spice_options.isVisible()
+
+        chosen = {}
+        monkeypatch.setattr(
+            QFileDialog, "getSaveFileName",
+            lambda *args, **kwargs: (str(chosen["path"]), ""))
+        chosen["path"] = tmp_path / "rc.kicad_sch"
+        dialog.export_button.click()
+        wait_until(lambda: not dialog.tasks.busy)
+        assert dialog.status.text() == f"Saved {chosen['path']}"
+        assert "(kicad_sch" in chosen["path"].read_text(encoding="utf-8")
+
+        dialog.format.setCurrentIndex(dialog.format.findData("spice"))
+        assert dialog.spice_options.isVisible()
+        assert list(dialog.phases) == ["V1"]
+        chosen["path"] = tmp_path / "rc.cir"
+        dialog.export_button.click()  # blank phase is rejected before saving
+        assert "phase in degrees for V1" in dialog.status.text()
+        assert not chosen["path"].exists()
+        dialog.phases["V1"].setText("0")
+        dialog.export_button.click()  # no ground symbol and no reference net
+        wait_until(lambda: not dialog.tasks.busy)
+        assert "reference" in dialog.status.text().lower()
+        assert not chosen["path"].exists()
+        dialog.reference_net.setText("RETURN")
+        dialog.export_button.click()
+        wait_until(lambda: not dialog.tasks.busy)
+        assert dialog.status.text() == f"Saved {chosen['path']}"
+        assert ".end" in chosen["path"].read_text(encoding="utf-8")
+
+        # Re-exporting over the file asks first; declining keeps it.
+        before = chosen["path"].read_bytes()
+        monkeypatch.setattr(QMessageBox, "question",
+                            lambda *args, **kwargs: QMessageBox.StandardButton.No)
+        dialog.export_button.click()
+        assert "existing file was kept" in dialog.status.text()
+        assert chosen["path"].read_bytes() == before
+
+        # JSON export must not replace the open netlist.
+        dialog.format.setCurrentIndex(dialog.format.findData("json"))
+        chosen["path"] = source
+        dialog.export_button.click()
+        wait_until(lambda: not dialog.tasks.busy)
+        assert "preserve the original" in dialog.status.text()
+        assert source.read_bytes() == EXAMPLE.with_name("rc_low_pass.json").read_bytes()
+    finally:
+        from PySide6.QtCore import QCoreApplication, QEvent
+
         window.close()
         window.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)

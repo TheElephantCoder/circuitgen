@@ -7,17 +7,44 @@ from PySide6.QtCore import QByteArray, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
-    QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout,
+    QAbstractItemView, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
+    QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from circuitgen import CircuitError, edit, export_netlist, list_providers, load_netlist
+from circuitgen import CircuitError, bom, edit, export_netlist, list_providers, load_netlist
 from circuitgen._netlist_json import format_json
 from circuitgen.tui.services.config import ConfigService
 from circuitgen.tui.services.credentials import CredentialService
 
+from .document import Document
+from .exports import (
+    BOM_SERIES, ac_source_ids, bom_counts, bom_destination, bom_rows, check_destination,
+    export_destination, export_document, export_formats, format_description,
+    format_filter, format_label, parse_phases, save_bom,
+)
 from .iconography import lucide_icon
 from .tasks import TaskRunner
+
+
+def _confirm_overwrite(parent, destination: Path, *, confirmation: bool) -> bool | None:
+    """Decide the overwrite flag for a chosen destination.
+
+    Returns ``None`` when the user declines replacing an existing file.
+    The native save dialog is opened with its own confirmation disabled so
+    this is the only prompt, and it honors the saved preference.
+    """
+    if not destination.exists():
+        return False
+    if not confirmation:
+        return True
+    answer = QMessageBox.question(
+        parent, "Replace file?",
+        f"{destination.name} already exists. Replace it?",
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        QMessageBox.StandardButton.No,
+    )
+    return True if answer == QMessageBox.StandardButton.Yes else None
 
 
 class TextDialog(QDialog):
@@ -172,6 +199,226 @@ class OperationDialog(QDialog):
     def done(self, result: int) -> None:
         if self.tasks.busy:
             self.status.setText("Wait for the current operation to finish.")
+            return
+        self.tasks.shutdown()
+        super().done(result)
+
+
+class BomDialog(QDialog):
+    """Read-only bill of materials for the current document, with CSV/JSON save."""
+
+    COLUMNS = ("Status", "Type", "Qty", "References", "Values", "Nominal", "Details")
+
+    def __init__(self, parent, document: Document) -> None:
+        super().__init__(parent)
+        self.document = document
+        self.config = ConfigService.load()
+        self.setWindowTitle(f"Bill of materials — {document.path.name}")
+        self.resize(760, 460)
+        layout = QVBoxLayout(self)
+        note = QLabel("Derived locally from the current netlist. "
+                      "Unknown and excluded parts remain listed.")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        self.table = QTableWidget(0, len(self.COLUMNS))
+        self.table.setHorizontalHeaderLabels(self.COLUMNS)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setSortingEnabled(True)
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(len(self.COLUMNS) - 1, QHeaderView.ResizeMode.Stretch)
+        layout.addWidget(self.table, 1)
+        controls = QHBoxLayout()
+        controls.addWidget(QLabel("Preferred-value suggestions"))
+        self.series = QComboBox()
+        for name in BOM_SERIES:
+            self.series.addItem(name or "None", name)
+        self.series.currentIndexChanged.connect(self._refresh)
+        controls.addWidget(self.series)
+        controls.addStretch()
+        self.save_csv = QPushButton("Save CSV…")
+        self.save_csv.setIcon(lucide_icon("save"))
+        self.save_csv.clicked.connect(lambda: self._save("csv"))
+        self.save_json = QPushButton("Save JSON…")
+        self.save_json.setIcon(lucide_icon("file-json"))
+        self.save_json.clicked.connect(lambda: self._save("json"))
+        close = QPushButton("Close")
+        close.clicked.connect(self.close)
+        controls.addWidget(self.save_csv)
+        controls.addWidget(self.save_json)
+        controls.addWidget(close)
+        layout.addLayout(controls)
+        self.status = QLabel()
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.result = None
+        self._refresh()
+
+    def _refresh(self) -> None:
+        try:
+            self.result = bom(self.document.netlist,
+                              series=self.series.currentData())
+        except (CircuitError, ValueError) as exc:
+            self.status.setText(str(exc))
+            return
+        rows = bom_rows(self.result)
+        self.table.setSortingEnabled(False)
+        self.table.setRowCount(len(rows))
+        for index, row in enumerate(rows):
+            for column, value in enumerate(row):
+                item = QTableWidgetItem()
+                item.setData(Qt.ItemDataRole.DisplayRole, value)
+                if column == 2:
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight
+                                          | Qt.AlignmentFlag.AlignVCenter)
+                self.table.setItem(index, column, item)
+        self.table.setSortingEnabled(True)
+        items, unknown, excluded = bom_counts(self.result)
+        self.status.setText(f"{items} item(s), {unknown} unknown, {excluded} excluded.")
+
+    def _save(self, output_format: str) -> None:
+        if self.result is None:
+            return
+        default = self.document.path.with_name(
+            f"{self.document.path.stem}.bom.{output_format}")
+        filename, _ = QFileDialog.getSaveFileName(
+            self, f"Save bill of materials as {output_format.upper()}", str(default),
+            f"{output_format.upper()} files (*.{output_format})",
+            options=QFileDialog.Option.DontConfirmOverwrite)
+        if not filename:
+            return
+        try:
+            destination = bom_destination(filename, output_format)
+            check_destination(destination, self.document.path)
+            overwrite = _confirm_overwrite(
+                self, destination, confirmation=self.config.overwrite_confirmation)
+            if overwrite is None:
+                self.status.setText("Save cancelled; the existing file was kept.")
+                return
+            saved = save_bom(self.result, destination, output_format,
+                             overwrite=overwrite, source=self.document.path)
+        except (CircuitError, ValueError, OSError) as exc:
+            self.status.setText(str(exc))
+            return
+        self.status.setText(f"Saved {saved}")
+
+
+class ExportDialog(QDialog):
+    """Export the current document as a schematic image or engineering file."""
+
+    def __init__(self, parent, document: Document) -> None:
+        super().__init__(parent)
+        self.document = document
+        self.config = ConfigService.load()
+        self.setWindowTitle(f"Export — {document.path.name}")
+        self.resize(520, 320)
+        layout = QVBoxLayout(self)
+        form = QFormLayout()
+        self.format = QComboBox()
+        for target in export_formats():
+            self.format.addItem(format_label(target), target.name)
+        default = self.format.findData(self.config.output_format)
+        self.format.setCurrentIndex(default if default >= 0 else 0)
+        self.format.currentIndexChanged.connect(self._format_changed)
+        form.addRow("Format", self.format)
+        self.description = QLabel()
+        self.description.setWordWrap(True)
+        form.addRow(self.description)
+        layout.addLayout(form)
+        self.spice_options = QWidget()
+        spice_form = QFormLayout(self.spice_options)
+        spice_form.setContentsMargins(0, 0, 0, 0)
+        self.reference_net = QLineEdit()
+        self.reference_net.setPlaceholderText("Net name for node 0")
+        spice_form.addRow("Reference net (blank for a ground symbol)",
+                          self.reference_net)
+        self.phases: dict[str, QLineEdit] = {}
+        for reference in ac_source_ids(document.netlist):
+            field = QLineEdit()
+            field.setPlaceholderText("Degrees")
+            self.phases[reference] = field
+            spice_form.addRow(f"{reference} small-signal AC phase (degrees)", field)
+        layout.addWidget(self.spice_options)
+        layout.addStretch()
+        self.status = QLabel()
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        self.export_button = QPushButton("Export…")
+        self.export_button.setProperty("variant", "primary")
+        self.export_button.setIcon(lucide_icon("save", primary=True))
+        self.export_button.clicked.connect(self._export)
+        close = QPushButton("Close")
+        close.clicked.connect(self.close)
+        buttons.addWidget(self.export_button)
+        buttons.addWidget(close)
+        layout.addLayout(buttons)
+        self.tasks = TaskRunner(self)
+        self.tasks.succeeded.connect(self._show_result)
+        self.tasks.failed.connect(self.status.setText)
+        self.tasks.busy_changed.connect(self._busy)
+        self._format_changed()
+
+    @property
+    def selected_format(self) -> str:
+        return str(self.format.currentData())
+
+    def _format_changed(self) -> None:
+        self.description.setText(format_description(self.selected_format))
+        self.spice_options.setVisible(self.selected_format == "spice")
+        self.status.setText("")
+
+    def _export(self) -> None:
+        if self.tasks.busy:
+            return
+        target = next(f for f in export_formats() if f.name == self.selected_format)
+        default = self.document.path.with_name(
+            self.document.path.stem + target.extension)
+        filename, _ = QFileDialog.getSaveFileName(
+            self, f"Export as {format_label(target)}", str(default),
+            format_filter(target),
+            options=QFileDialog.Option.DontConfirmOverwrite)
+        if not filename:
+            return
+        try:
+            destination = export_destination(filename, target.name)
+            check_destination(destination, self.document.path)
+            phases = (parse_phases({ref: field.text()
+                                    for ref, field in self.phases.items()})
+                      if target.name == "spice" else None)
+            overwrite = _confirm_overwrite(
+                self, destination, confirmation=self.config.overwrite_confirmation)
+            if overwrite is None:
+                self.status.setText("Export cancelled; the existing file was kept.")
+                return
+        except (CircuitError, ValueError, OSError) as exc:
+            self.status.setText(str(exc))
+            return
+        self.status.setText("Preparing export…")
+        self.tasks.start(partial(
+            export_document, self.document.netlist, destination, target.name,
+            overwrite=overwrite, source=self.document.path,
+            reference_net=self.reference_net.text().strip() or None,
+            ac_phases=phases, style=self.config.schematic_style()))
+
+    def _show_result(self, result) -> None:
+        message = f"Saved {result.output_path}"
+        diagnostics = [diagnostic.message for diagnostic in result.diagnostics]
+        self.status.setText("\n".join([message, *diagnostics]))
+
+    def _busy(self, busy: bool) -> None:
+        self.export_button.setDisabled(busy)
+        self.format.setDisabled(busy)
+        self.spice_options.setDisabled(busy)
+
+    def done(self, result: int) -> None:
+        if self.tasks.busy:
+            self.status.setText("Wait for the current export to finish.")
             return
         self.tasks.shutdown()
         super().done(result)
