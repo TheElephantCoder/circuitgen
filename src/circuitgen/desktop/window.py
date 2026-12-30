@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (
 )
 
 from .dialogs import HelpDialog, OperationDialog, SchematicDialog, SettingsDialog, TextDialog
+from .editor import EditorWindow
+from .editor_model import EditorModel
 from .iconography import lucide_icon
 from .recents import Recents
 from .welcome import Welcome
@@ -34,6 +36,7 @@ class MainWindow(QMainWindow):
         self.document: Document | None = None
         self.recents = Recents()
         self.dialogs: dict[str, QDialog] = {}
+        self.editor: EditorWindow | None = None
         self._file_action = "Open"
         self._render_after_load = False
         self.tasks = TaskRunner(self)
@@ -101,6 +104,7 @@ class MainWindow(QMainWindow):
         for label, callback in (
             ("Schematic", self._render_current),
             ("Electrical checks", self._show_checks),
+            ("Visual editor", self._open_current_in_editor),
             ("Welcome", self._show_welcome),
         ):
             button = QPushButton(label)
@@ -134,6 +138,11 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(scroll)
 
         file_menu = self.menuBar().addMenu("&File")
+        design_action = file_menu.addAction("New visual design")
+        design_action.triggered.connect(lambda: self.open_editor())
+        open_editor_action = file_menu.addAction("Open in visual editor...")
+        open_editor_action.triggered.connect(self._open_in_editor_file)
+        file_menu.addSeparator()
         quit_action = file_menu.addAction("&Quit")
         quit_action.setShortcut(
             QKeySequence("Alt+F4") if sys.platform == "win32" else QKeySequence.StandardKey.Quit
@@ -158,6 +167,8 @@ class MainWindow(QMainWindow):
         self.theme_action.setText("Switch to light theme" if dark else "Switch to dark theme")
         self.theme_action.setIcon(lucide_icon("sun" if dark else "moon"))
         self.brand_mark.setPixmap(workspace_icon(dark=dark).pixmap(48, 48))
+        if self.editor is not None:
+            self.editor.canvas.update()
 
     def _show_dialog(self, key: str, factory) -> None:
         dialog = self.dialogs.get(key)
@@ -173,9 +184,52 @@ class MainWindow(QMainWindow):
         self.dialogs.pop(key, None)
         dialog.deleteLater()
 
+    def open_editor(self, model=None, path=None) -> EditorWindow:
+        if self.editor is None:
+            self.editor = EditorWindow(self)
+            self.editor.saved.connect(self._editor_saved)
+        if model is not None:
+            if not self.editor._confirm_discard():
+                self.editor.show()
+                self.editor.raise_()
+                return self.editor
+            self.editor.path = path
+            self.editor.canvas.set_model(model)
+            self.editor.canvas.fit()
+            self.editor._refresh_state()
+        self.editor.show()
+        self.editor.raise_()
+        self.editor.activateWindow()
+        return self.editor
+
+    @Slot(object)
+    def _editor_saved(self, path: Path) -> None:
+        if not self.tasks.busy:
+            self.open_file(path)
+
+    @Slot()
+    def _open_current_in_editor(self) -> None:
+        if self.document is None:
+            self.open_editor()
+            return
+        model = EditorModel.from_netlist(self.document.netlist)
+        self.open_editor(model, self.document.path)
+
+    @Slot()
+    def _open_in_editor_file(self) -> None:
+        directory = str(self.document.path.parent) if self.document else ""
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Open netlist in visual editor", directory, "JSON files (*.json)")
+        if filename:
+            editor = self.open_editor()
+            if editor._confirm_discard():
+                editor.open_path(Path(filename))
+
     @Slot(str)
     def _welcome_action(self, action: str) -> None:
-        if action == "Generate":
+        if action == "Design":
+            self.open_editor()
+        elif action == "Generate":
             self._show_dialog(action, lambda: OperationDialog(self))
         elif action == "Settings":
             self._show_dialog(action, lambda: SettingsDialog(self))
@@ -306,6 +360,9 @@ class MainWindow(QMainWindow):
         if self.tasks.busy or any(isinstance(dialog, OperationDialog) and dialog.tasks.busy
                                   for dialog in self.dialogs.values()):
             self.statusBar().showMessage("Wait for the current operation to finish before closing.")
+            event.ignore()
+            return
+        if self.editor is not None and not self.editor.close():
             event.ignore()
             return
         for dialog in list(self.dialogs.values()):

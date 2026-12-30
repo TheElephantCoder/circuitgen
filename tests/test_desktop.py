@@ -253,7 +253,8 @@ def test_welcome_theme_and_small_window(qt_app):
         qt_app.processEvents()
         assert not window.centralWidget().horizontalScrollBar().isVisible()
         assert window.welcome.action_rows[0].isVisible()
-        assert [action.text() for action in window.menuBar().actions()[0].menu().actions()] == ["&Quit"]
+        assert [action.text() for action in window.menuBar().actions()[0].menu().actions()] == [
+            "New visual design", "Open in visual editor...", "", "&Quit"]
         assert window.theme_action.text() == "Switch to dark theme"
         assert not window.theme_action.isCheckable()
         assert not window.welcome.clear.isEnabled()
