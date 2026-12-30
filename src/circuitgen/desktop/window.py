@@ -142,6 +142,12 @@ class MainWindow(QMainWindow):
         view_menu = self.menuBar().addMenu("&View")
         self.theme_action = view_menu.addAction("Switch to light theme")
         self.theme_action.triggered.connect(self._toggle_theme)
+        help_menu = self.menuBar().addMenu("&Help")
+        self.help_action = help_menu.addAction(lucide_icon("circle-help"), "&CircuitGen Help")
+        self.help_action.setShortcut(QKeySequence.StandardKey.HelpContents)
+        self.help_action.triggered.connect(lambda: self._show_help())
+        self.about_action = help_menu.addAction("&About CircuitGen")
+        self.about_action.triggered.connect(lambda: self._show_help("about"))
         self._set_dark_theme(True)
         version = QLabel(f"v{__version__}")
         version.setContentsMargins(0, 0, SPACE, 0)
@@ -180,11 +186,16 @@ class MainWindow(QMainWindow):
         elif action == "Settings":
             self._show_dialog(action, lambda: SettingsDialog(self))
         elif action == "Help":
-            self._show_dialog(action, lambda: HelpDialog(self))
+            self._show_help()
         elif action == "Edit" and action in self.dialogs:
             self._show_dialog(action, lambda: self.dialogs[action])
         else:
             self._choose_file(action)
+
+    def _show_help(self, topic_id: str | None = None) -> None:
+        self._show_dialog("Help", lambda: HelpDialog(self))
+        if topic_id is not None:
+            self.dialogs["Help"].select_topic(topic_id)
 
     @Slot()
     def choose_file(self) -> None:

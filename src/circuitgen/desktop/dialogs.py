@@ -1,10 +1,10 @@
-﻿"""Focused desktop dialogs backed by the existing CircuitGen workflows."""
+"""Focused desktop dialogs backed by the existing CircuitGen workflows."""
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QPainter, QPixmap
+from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtGui import QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
@@ -16,6 +16,7 @@ from circuitgen._netlist_json import format_json
 from circuitgen.tui.services.config import ConfigService
 from circuitgen.tui.services.credentials import CredentialService
 
+from .help_window import HelpDialog  # noqa: F401  (re-exported for callers)
 from .iconography import lucide_icon
 from .tasks import TaskRunner
 
@@ -205,18 +206,3 @@ class SettingsDialog(QDialog):
             QMessageBox.warning(self, "Could not save settings", str(exc))
             return
         self.accept()
-
-
-class HelpDialog(QDialog):
-    def __init__(self, parent) -> None:
-        super().__init__(parent)
-        self.setWindowTitle("CircuitGen Help")
-        layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Find installation guides, netlist examples, and command reference."))
-        for label, page in (("Getting Started", "getting-started"), ("Examples", "examples"),
-                            ("Command Line", "command-line")):
-            button = QPushButton(label)
-            button.clicked.connect(lambda checked=False, path=page: QDesktopServices.openUrl(
-                QUrl(f"https://ishaan-kumar0.github.io/circuitgen/docs/{path}")
-            ))
-            layout.addWidget(button)

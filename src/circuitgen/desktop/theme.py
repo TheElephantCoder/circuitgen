@@ -58,6 +58,21 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         QLabel#welcomeIcon {{ background: {hover}; border-radius: 6px; }}
         QListWidget#welcomeRecents {{ background: transparent; border: none; }}
         QListWidget#welcomeRecents::item:selected {{ background: {hover}; }}
+        QListWidget#helpTopics {{
+            background: {surface}; border: 1px solid {border};
+            border-radius: 6px; padding: 4px;
+        }}
+        QListWidget#helpTopics::item {{ padding: 6px 8px; border-radius: 4px; }}
+        QListWidget#helpTopics::item:selected {{ background: {hover}; color: {text}; }}
+        QTextBrowser#helpContent {{
+            background: {surface}; border: 1px solid {border};
+            border-radius: 6px; padding: 8px;
+        }}
+        QLineEdit {{
+            background: {surface}; color: {text};
+            border: 1px solid {border}; border-radius: 4px; padding: 6px 8px;
+        }}
+        QLineEdit:focus {{ border-color: {muted}; }}
         QPushButton[variant="welcomeRow"] {{
             background: transparent; color: {text}; border: none;
             border-radius: 5px; padding: 5px 8px;

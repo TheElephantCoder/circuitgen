@@ -57,7 +57,7 @@ circuitgen-desktop
 
 From a source checkout, use `python -m pip install -e ".[desktop]"` instead. You can also launch it with `python -m circuitgen.desktop`.
 
-The welcome window has six actions. **Generate** creates a draft netlist from a description and previews its schematic. **Edit** opens a JSON netlist and proposes changes for review. Both let you save a separate JSON file. Set the provider and model in **Settings** and use a saved CLI credential or the provider's API key environment variable. **Help** opens a window with documentation links.
+The welcome window has six actions. **Generate** creates a draft netlist from a description and previews its schematic. **Edit** opens a JSON netlist and proposes changes for review. Both let you save a separate JSON file. Set the provider and model in **Settings** and use a saved CLI credential or the provider's API key environment variable. **Help** opens a searchable help window covering getting started, generating and editing, netlists, components, exports, keyboard shortcuts, the command line, and troubleshooting, with links to the online documentation. You can also open it from the **Help** menu or by pressing **F1**; type in its search box to filter the topics, and clear the search to see them all again. **Help → About CircuitGen** opens the same window at the version and about topic.
 
 **Render** opens a JSON netlist and displays its schematic. **Validate** shows structure diagnostics and electrical rule findings. Both work offline.
 

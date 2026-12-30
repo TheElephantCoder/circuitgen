@@ -327,3 +327,132 @@ def test_generate_and_edit_dialog_use_engine_and_save(qt_app, tmp_path, monkeypa
         window.close()
         window.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_help_topics_are_well_formed():
+    from circuitgen.desktop.help_topics import HELP_TOPICS
+
+    assert HELP_TOPICS
+    ids = [topic.id for topic in HELP_TOPICS]
+    assert len(ids) == len(set(ids))
+    for topic in HELP_TOPICS:
+        assert topic.id.strip() == topic.id and topic.id
+        assert topic.title.strip()
+        assert topic.body.strip()
+        assert all(keyword.strip() for keyword in topic.keywords)
+    # The topics the help window promises in the documentation.
+    assert {"getting-started", "components", "exports", "keyboard-shortcuts",
+            "command-line", "about"} <= set(ids)
+
+
+def test_help_search_matches_title_body_and_keywords():
+    from circuitgen.desktop.help_topics import HELP_TOPICS, search_topics
+
+    def ids(query):
+        return [topic.id for topic in search_topics(query)]
+
+    # Title match.
+    assert "keyboard-shortcuts" in ids("keyboard")
+    # Body-only match (SPICE is not in the exports title).
+    assert ids("spice") == ["exports"]
+    # Keyword match (ERC appears in the body too, but "offline" is a keyword).
+    assert "open-render-validate" in ids("offline")
+    # Every term must match, across different fields of the same topic.
+    assert ids("saving spice") == ["exports"]
+    assert ids("spice zzz-not-a-term") == []
+    # Results keep the curated topic order.
+    assert ids("netlist") == [
+        "getting-started", "generate-edit", "open-render-validate", "netlists",
+        "exports", "command-line", "troubleshooting", "about",
+    ]
+
+
+def test_help_search_is_case_insensitive_and_empty_query_returns_all():
+    from circuitgen.desktop.help_topics import HELP_TOPICS, search_topics
+
+    assert search_topics("KICAD") == search_topics("kicad")
+    assert search_topics("KeYbOaRd") == search_topics("keyboard")
+    assert search_topics("") == HELP_TOPICS
+    assert search_topics("   \t ") == HELP_TOPICS
+
+
+def test_help_search_no_results_and_custom_topics():
+    from circuitgen.desktop.help_topics import HelpTopic, search_topics
+
+    assert search_topics("zzz-no-such-topic") == ()
+    topics = (
+        HelpTopic("a", "Alpha", "First body.", ("one",)),
+        HelpTopic("b", "Beta", "Second body.", ("two",)),
+    )
+    assert search_topics("", topics) == topics
+    assert [t.id for t in search_topics("BODY", topics)] == ["a", "b"]
+    assert [t.id for t in search_topics("two", topics)] == ["b"]
+    assert search_topics("alpha two", topics) == ()
+
+
+def test_help_window_search_filter_and_empty_state(qt_app):
+    from PySide6.QtCore import QCoreApplication, QEvent, Qt
+    from circuitgen import __version__
+    from circuitgen.desktop.help_topics import HELP_TOPICS
+    from circuitgen.desktop.window import MainWindow
+
+    window = MainWindow()
+    window.show()
+    try:
+        # Help menu: F1 shortcut action and About entry.
+        help_menu = window.menuBar().actions()[2].menu()
+        assert [action.text() for action in help_menu.actions()] == [
+            "&CircuitGen Help", "&About CircuitGen",
+        ]
+        assert window.help_action.shortcut().toString() == "F1"
+
+        window.help_action.trigger()
+        dialog = window.dialogs["Help"]
+        assert dialog.isVisible()
+        assert dialog.topic_list.count() == len(HELP_TOPICS)
+        assert dialog.topic_title.text() == HELP_TOPICS[0].title
+        assert dialog.topic_pages.currentWidget() is dialog.topic_list
+
+        # Live search filters by body text, case-insensitively.
+        dialog.search.setText("SPICE")
+        assert [dialog.topic_list.item(row).text()
+                for row in range(dialog.topic_list.count())] == ["Saving and exporting"]
+        assert dialog.topic_title.text() == "Saving and exporting"
+        assert "KiCad" in dialog.viewer.toPlainText()
+
+        # Selecting a topic shows its content.
+        dialog.search.clear()
+        assert dialog.topic_list.count() == len(HELP_TOPICS)
+        assert dialog.select_topic("about")
+        assert dialog.topic_title.text() == "About CircuitGen"
+        assert __version__ in dialog.viewer.toPlainText()
+        assert "{version}" not in dialog.viewer.toPlainText()
+        assert not dialog.select_topic("no-such-topic")
+
+        # No results: empty state replaces the list, clearing restores it.
+        dialog.search.setText("zzz-no-such-topic")
+        assert dialog.topic_list.count() == 0
+        assert dialog.topic_pages.currentWidget() is dialog.empty_label
+        assert dialog.empty_label.isVisible()
+        assert "No help topics match" in dialog.empty_label.text()
+        assert dialog.topic_title.text() == "No results"
+        dialog.search.clear()
+        assert dialog.topic_list.count() == len(HELP_TOPICS)
+        assert dialog.topic_pages.currentWidget() is dialog.topic_list
+        dialog.close()
+        assert "Help" not in window.dialogs
+
+        # About opens help on the about topic, even after a stale search.
+        window.about_action.trigger()
+        dialog = window.dialogs["Help"]
+        dialog.search.setText("spice")
+        window.about_action.trigger()
+        assert window.dialogs["Help"] is dialog
+        assert dialog.search.text() == ""
+        assert dialog.topic_title.text() == "About CircuitGen"
+        current = dialog.topic_list.currentItem()
+        assert current.data(Qt.ItemDataRole.UserRole) == "about"
+    finally:
+        window.close()
+        window.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
