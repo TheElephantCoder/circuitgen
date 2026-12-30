@@ -4,6 +4,10 @@ All notable changes to CircuitGen are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Expanded the desktop Settings window to cover appearance, AI provider and model, generation, output, schematic, and terminal interface preferences, with restore-to-defaults. Shared preferences use the existing `config.json`; the desktop light/dark theme is saved in `desktop.ini` and restored on launch, and the View menu theme toggle now persists.
+
 ## [1.4.1] - 2026-12-26
 
 ### Added

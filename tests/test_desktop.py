@@ -253,7 +253,7 @@ def test_welcome_theme_and_small_window(qt_app):
         qt_app.processEvents()
         assert not window.centralWidget().horizontalScrollBar().isVisible()
         assert window.welcome.action_rows[0].isVisible()
-        assert [action.text() for action in window.menuBar().actions()[0].menu().actions()] == ["&Quit"]
+        assert [action.text() for action in window.menuBar().actions()[0].menu().actions()] == ["&Settings…", "", "&Quit"]
         assert window.theme_action.text() == "Switch to dark theme"
         assert not window.theme_action.isCheckable()
         assert not window.welcome.clear.isEnabled()
@@ -307,7 +307,7 @@ def test_generate_and_edit_dialog_use_engine_and_save(qt_app, tmp_path, monkeypa
         dialog.close()
 
         monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(source), ""))
-        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(source), ""))
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, **kwargs: (str(source), ""))
         window.welcome.action.emit("Edit")
         wait_until(lambda: not window.tasks.busy)
         dialog = window.dialogs["Edit"]
@@ -318,7 +318,7 @@ def test_generate_and_edit_dialog_use_engine_and_save(qt_app, tmp_path, monkeypa
         assert dialog.save.isEnabled()
         dialog.save.click()
         assert "preserve the original" in dialog.status.text()
-        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (str(output), ""))
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args, **kwargs: (str(output), ""))
         dialog.save.click()
         wait_until(lambda: not window.tasks.busy)
         assert window.document.path == output

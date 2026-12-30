@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path
 
 from circuitgen import __version__, render
+from circuitgen.tui.services.config import ConfigService
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QCloseEvent, QKeySequence
@@ -15,7 +16,9 @@ from PySide6.QtWidgets import (
     QPushButton, QVBoxLayout, QWidget,
 )
 
-from .dialogs import HelpDialog, OperationDialog, SchematicDialog, SettingsDialog, TextDialog
+from .dialogs import HelpDialog, OperationDialog, SchematicDialog, TextDialog
+from .preferences import DesktopPreferences, DesktopPreferencesStore
+from .settings import SettingsDialog
 from .iconography import lucide_icon
 from .recents import Recents
 from .welcome import Welcome
@@ -33,6 +36,8 @@ class MainWindow(QMainWindow):
         self.resize(1020, 640)
         self.document: Document | None = None
         self.recents = Recents()
+        self.preferences_store = DesktopPreferencesStore()
+        self.preferences = self.preferences_store.load()
         self.dialogs: dict[str, QDialog] = {}
         self._file_action = "Open"
         self._render_after_load = False
@@ -134,6 +139,11 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(scroll)
 
         file_menu = self.menuBar().addMenu("&File")
+        self.settings_action = file_menu.addAction(lucide_icon("settings"), "&Settings…")
+        self.settings_action.setMenuRole(self.settings_action.MenuRole.PreferencesRole)
+        self.settings_action.setShortcut(QKeySequence.StandardKey.Preferences)
+        self.settings_action.triggered.connect(self._show_settings)
+        file_menu.addSeparator()
         quit_action = file_menu.addAction("&Quit")
         quit_action.setShortcut(
             QKeySequence("Alt+F4") if sys.platform == "win32" else QKeySequence.StandardKey.Quit
@@ -142,7 +152,7 @@ class MainWindow(QMainWindow):
         view_menu = self.menuBar().addMenu("&View")
         self.theme_action = view_menu.addAction("Switch to light theme")
         self.theme_action.triggered.connect(self._toggle_theme)
-        self._set_dark_theme(True)
+        self._set_dark_theme(self.preferences.dark_theme)
         version = QLabel(f"v{__version__}")
         version.setContentsMargins(0, 0, SPACE, 0)
         self.statusBar().addPermanentWidget(version)
@@ -150,7 +160,28 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def _toggle_theme(self) -> None:
-        self._set_dark_theme(not self.dark_theme)
+        dark = not self.dark_theme
+        self._set_dark_theme(dark)
+        self.preferences = DesktopPreferences(dark_theme=dark)
+        try:
+            self.preferences_store.save(self.preferences)
+        except OSError as exc:
+            self._show_error(str(exc))
+
+    @Slot()
+    def _show_settings(self) -> None:
+        def create() -> SettingsDialog:
+            dialog = SettingsDialog(self, store=self.preferences_store)
+            dialog.saved.connect(self._apply_preferences)
+            return dialog
+
+        self._show_dialog("Settings", create)
+
+    @Slot(object, object)
+    def _apply_preferences(self, config, preferences: DesktopPreferences) -> None:
+        self.preferences = preferences
+        self._set_dark_theme(preferences.dark_theme)
+        self.statusBar().showMessage("Settings saved")
 
     def _set_dark_theme(self, dark: bool) -> None:
         self.dark_theme = dark
@@ -178,7 +209,7 @@ class MainWindow(QMainWindow):
         if action == "Generate":
             self._show_dialog(action, lambda: OperationDialog(self))
         elif action == "Settings":
-            self._show_dialog(action, lambda: SettingsDialog(self))
+            self._show_settings()
         elif action == "Help":
             self._show_dialog(action, lambda: HelpDialog(self))
         elif action == "Edit" and action in self.dialogs:
@@ -193,7 +224,11 @@ class MainWindow(QMainWindow):
     def _choose_file(self, action: str) -> None:
         if self.tasks.busy:
             return
-        directory = str(self.document.path.parent) if self.document else ""
+        if self.document:
+            directory = str(self.document.path.parent)
+        else:
+            output_dir = Path(ConfigService.load().default_output_dir)
+            directory = str(output_dir) if output_dir.is_dir() else ""
         title = "Open netlist" if action == "Open" else f"{action} netlist"
         path, _ = QFileDialog.getOpenFileName(self, title, directory, "JSON files (*.json)")
         if path:
@@ -244,7 +279,8 @@ class MainWindow(QMainWindow):
     def _render_current(self) -> None:
         if self.document is None or self.tasks.busy:
             return
-        self.tasks.start(partial(render, self.document.netlist))
+        style = ConfigService.load().schematic_style()
+        self.tasks.start(partial(render, self.document.netlist, style=style))
 
     def show_schematic(self, svg: str) -> None:
         dialog = self.dialogs.get("Schematic")

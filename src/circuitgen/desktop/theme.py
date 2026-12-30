@@ -40,6 +40,18 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         palette.setColor(role, QColor(color))
     app.setPalette(palette)
     app.setStyleSheet(f"""
+        QGroupBox {{
+            border: 1px solid {border}; border-radius: 6px;
+            margin-top: 12px; padding-top: 12px; font-weight: 500;
+        }}
+        QGroupBox::title {{
+            subcontrol-origin: margin; left: 8px; padding: 0 4px; color: {text};
+        }}
+        QLineEdit, QComboBox, QSpinBox {{
+            background: {surface}; color: {text};
+            border: 1px solid {border}; border-radius: 4px; padding: 5px 7px;
+        }}
+        QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{ border-color: {muted}; }}
         QFrame#documentCard {{
             background: {surface};
             border: 1px solid {border};

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication
 
 from circuitgen import __version__
 
+from .preferences import DesktopPreferencesStore
 from .theme import application_icon, apply_theme
 from .window import MainWindow
 
@@ -24,7 +25,7 @@ def create_application(argv: list[str]) -> QApplication:
         windll.shell32.SetCurrentProcessExplicitAppUserModelID("CircuitGen.Desktop")
 
     app = QApplication(argv)
-    apply_theme(app)
+    apply_theme(app, dark=DesktopPreferencesStore().load().dark_theme)
     app.setWindowIcon(application_icon())
     app.setApplicationName("CircuitGen")
     app.setApplicationVersion(__version__)

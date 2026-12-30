@@ -1,5 +1,4 @@
 ﻿"""Focused desktop dialogs backed by the existing CircuitGen workflows."""
-from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -7,17 +6,23 @@ from PySide6.QtCore import QByteArray, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
-    QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout,
+    QDialog, QFileDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
+    QScrollArea, QVBoxLayout,
 )
 
-from circuitgen import CircuitError, edit, export_netlist, list_providers, load_netlist
+from circuitgen import CircuitError, edit, export_netlist, load_netlist
 from circuitgen._netlist_json import format_json
 from circuitgen.tui.services.config import ConfigService
 from circuitgen.tui.services.credentials import CredentialService
 
 from .iconography import lucide_icon
+from .settings import SettingsDialog
 from .tasks import TaskRunner
+
+__all__ = [
+    "HelpDialog", "OperationDialog", "SchematicDialog", "SettingsDialog",
+    "TextDialog", "edit_file",
+]
 
 
 class TextDialog(QDialog):
@@ -151,7 +156,14 @@ class OperationDialog(QDialog):
         self.parentWidget().show_schematic(svg)
 
     def _save(self) -> None:
-        filename, _ = QFileDialog.getSaveFileName(self, "Save netlist", "circuit.json", "JSON files (*.json)")
+        config = ConfigService.load()
+        start = str(Path(config.default_output_dir) / "circuit.json")
+        options = QFileDialog.Option(0)
+        if not config.overwrite_confirmation:
+            options |= QFileDialog.Option.DontConfirmOverwrite
+        filename, _ = QFileDialog.getSaveFileName(
+            self, "Save netlist", start, "JSON files (*.json)", options=options
+        )
         if not filename:
             return
         path = Path(filename)
@@ -175,36 +187,6 @@ class OperationDialog(QDialog):
             return
         self.tasks.shutdown()
         super().done(result)
-
-
-class SettingsDialog(QDialog):
-    def __init__(self, parent) -> None:
-        super().__init__(parent)
-        self.setWindowTitle("Settings")
-        self.config = ConfigService.load()
-        layout = QFormLayout(self)
-        self.provider = QComboBox()
-        self.provider.addItems(["", *list_providers()])
-        self.provider.setCurrentText(self.config.default_provider)
-        self.model = QLineEdit(self.config.explicit_model or "")
-        layout.addRow("Provider", self.provider)
-        layout.addRow("Model", self.model)
-        hint = QLabel("Uses saved CLI credentials or the provider's API key environment variable.")
-        hint.setWordWrap(True)
-        layout.addRow(hint)
-        save = QPushButton("Save settings")
-        save.clicked.connect(self._save)
-        layout.addRow(save)
-
-    def _save(self) -> None:
-        updated = replace(self.config, default_provider=self.provider.currentText(),
-                          explicit_model=self.model.text().strip() or None)
-        try:
-            ConfigService.save(updated)
-        except OSError as exc:
-            QMessageBox.warning(self, "Could not save settings", str(exc))
-            return
-        self.accept()
 
 
 class HelpDialog(QDialog):
