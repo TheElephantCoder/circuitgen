@@ -4,6 +4,10 @@ All notable changes to CircuitGen are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Semantic netlist diff through `diff_netlists()` in Python and the offline `circuit diff` command. Components match by ID and nets by name, ordering and equivalent value spellings are ignored, and added, removed, and changed components and nets are reported as text or JSON. The command exits `0` when identical, `1` when differences are found, and `2` on input errors.
+
 ## [1.4.1] - 2026-12-26
 
 ### Added
