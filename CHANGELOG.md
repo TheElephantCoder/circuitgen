@@ -4,6 +4,10 @@ All notable changes to CircuitGen are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Standalone HTML design report export (`.html`) through `circuit export`/`edit`, the interactive export format list, and Python (`html_report()`, `encode_netlist()`/`export_netlist()` with `ReportOptions`). Each report embeds the schematic as inline SVG with component, bill-of-materials, electrical-check, and net tables, escapes user-supplied text, and loads no external assets.
+
 ## [1.4.1] - 2026-12-26
 
 ### Added
