@@ -6,8 +6,9 @@ All notable changes to CircuitGen are documented in this file.
 
 ### Added
 
+- The desktop workspace now lets you edit JSON netlists, preview schematics, review structural and electrical checks, and save changes offline.
 - Desktop bill of materials for the open netlist, with unknown and excluded parts, optional E6/E12/E24/E96 preferred-value suggestions, and CSV or JSON save.
-- Desktop engineering exports for the open netlist (SVG, PNG, PDF, JSON, KiCad, and SPICE with reference-net and AC-phase options), using the saved default format and schematic style.
+- Desktop engineering exports for the open netlist (SVG, PNG, PDF, JSON, KiCad, and SPICE with reference-net and AC-phase options), using the saved default format.
 
 ## [1.4.1] - 2026-12-26
 

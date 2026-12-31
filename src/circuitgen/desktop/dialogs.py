@@ -4,15 +4,17 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QByteArray, Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QPainter, QPixmap
+from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
-    QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton,
-    QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QColorDialog, QComboBox, QDialog, QFileDialog, QFormLayout,
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
+    QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from circuitgen import CircuitError, bom, edit, export_netlist, list_providers, load_netlist
+from circuitgen import (
+    CircuitError, SchematicStyle, bom, edit, export_netlist, list_providers, load_netlist,
+)
 from circuitgen._netlist_json import format_json
 from circuitgen.tui.services.config import ConfigService
 from circuitgen.tui.services.credentials import CredentialService
@@ -23,7 +25,7 @@ from .exports import (
     export_destination, export_document, export_formats, format_description,
     format_filter, format_label, parse_phases, save_bom,
 )
-from .iconography import lucide_icon
+from .iconography import lucide_icon, set_lucide_icon
 from .tasks import TaskRunner
 
 
@@ -45,17 +47,6 @@ def _confirm_overwrite(parent, destination: Path, *, confirmation: bool) -> bool
         QMessageBox.StandardButton.No,
     )
     return True if answer == QMessageBox.StandardButton.Yes else None
-
-
-class TextDialog(QDialog):
-    def __init__(self, parent, title: str, text: str) -> None:
-        super().__init__(parent)
-        self.setWindowTitle(title)
-        self.resize(600, 400)
-        layout = QVBoxLayout(self)
-        self.viewer = QPlainTextEdit(text)
-        self.viewer.setReadOnly(True)
-        layout.addWidget(self.viewer)
 
 
 class SchematicDialog(QDialog):
@@ -123,17 +114,17 @@ class OperationDialog(QDialog):
         buttons = QHBoxLayout()
         self.submit = QPushButton("Propose edit" if source else "Generate")
         self.submit.setProperty("variant", "primary")
-        self.submit.setIcon(lucide_icon("pencil" if source else "sparkles", primary=True))
+        set_lucide_icon(self.submit, "pencil" if source else "sparkles", primary=True)
         self.submit.clicked.connect(self._submit)
         self.save = QPushButton("Save netlist...")
-        self.save.setIcon(lucide_icon("save"))
+        set_lucide_icon(self.save, "save")
         self.save.setEnabled(False)
         self.save.clicked.connect(self._save)
         buttons.addWidget(self.submit)
         buttons.addWidget(self.save)
         if not source:
             self.preview_button = QPushButton("Preview schematic")
-            self.preview_button.setIcon(lucide_icon("eye"))
+            set_lucide_icon(self.preview_button, "eye")
             self.preview_button.setEnabled(False)
             self.preview_button.clicked.connect(self._preview)
             buttons.addWidget(self.preview_button)
@@ -194,7 +185,7 @@ class OperationDialog(QDialog):
             self.status.setText(str(exc))
             return
         self.status.setText(f"Saved {path.name}")
-        self.parentWidget().open_file(path)
+        self.parentWidget().open_editor(path)
 
     def done(self, result: int) -> None:
         if self.tasks.busy:
@@ -209,11 +200,12 @@ class BomDialog(QDialog):
 
     COLUMNS = ("Status", "Type", "Qty", "References", "Values", "Nominal", "Details")
 
-    def __init__(self, parent, document: Document) -> None:
+    def __init__(self, parent, document: Document, name: str | None = None) -> None:
         super().__init__(parent)
         self.document = document
+        self.name = name or (document.path.name if document.path else "untitled.json")
         self.config = ConfigService.load()
-        self.setWindowTitle(f"Bill of materials — {document.path.name}")
+        self.setWindowTitle(f"Bill of materials — {self.name}")
         self.resize(760, 460)
         layout = QVBoxLayout(self)
         note = QLabel("Derived locally from the current netlist. "
@@ -258,6 +250,9 @@ class BomDialog(QDialog):
         self._refresh()
 
     def _refresh(self) -> None:
+        if self.document.netlist is None:
+            self.status.setText("Fix the netlist errors before building a bill of materials.")
+            return
         try:
             self.result = bom(self.document.netlist,
                               series=self.series.currentData())
@@ -282,8 +277,8 @@ class BomDialog(QDialog):
     def _save(self, output_format: str) -> None:
         if self.result is None:
             return
-        default = self.document.path.with_name(
-            f"{self.document.path.stem}.bom.{output_format}")
+        base = self.document.path or Path(self.name)
+        default = base.with_name(f"{base.stem}.bom.{output_format}")
         filename, _ = QFileDialog.getSaveFileName(
             self, f"Save bill of materials as {output_format.upper()}", str(default),
             f"{output_format.upper()} files (*.{output_format})",
@@ -309,11 +304,17 @@ class BomDialog(QDialog):
 class ExportDialog(QDialog):
     """Export the current document as a schematic image or engineering file."""
 
-    def __init__(self, parent, document: Document) -> None:
+    def __init__(self, parent, document: Document, name: str | None = None,
+                 style: SchematicStyle | None = None, foreground: str | None = None,
+                 optimize: bool = False) -> None:
         super().__init__(parent)
         self.document = document
+        self.name = name or (document.path.name if document.path else "untitled.json")
         self.config = ConfigService.load()
-        self.setWindowTitle(f"Export — {document.path.name}")
+        self.style = style if style is not None else self.config.schematic_style()
+        self.foreground = foreground
+        self.optimize = optimize
+        self.setWindowTitle(f"Export — {self.name}")
         self.resize(520, 320)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -336,7 +337,7 @@ class ExportDialog(QDialog):
         spice_form.addRow("Reference net (blank for a ground symbol)",
                           self.reference_net)
         self.phases: dict[str, QLineEdit] = {}
-        for reference in ac_source_ids(document.netlist):
+        for reference in ac_source_ids(document.netlist or {}):
             field = QLineEdit()
             field.setPlaceholderText("Degrees")
             self.phases[reference] = field
@@ -377,8 +378,8 @@ class ExportDialog(QDialog):
         if self.tasks.busy:
             return
         target = next(f for f in export_formats() if f.name == self.selected_format)
-        default = self.document.path.with_name(
-            self.document.path.stem + target.extension)
+        base = self.document.path or Path(self.name)
+        default = base.with_name(base.stem + target.extension)
         filename, _ = QFileDialog.getSaveFileName(
             self, f"Export as {format_label(target)}", str(default),
             format_filter(target),
@@ -404,7 +405,8 @@ class ExportDialog(QDialog):
             export_document, self.document.netlist, destination, target.name,
             overwrite=overwrite, source=self.document.path,
             reference_net=self.reference_net.text().strip() or None,
-            ac_phases=phases, style=self.config.schematic_style()))
+            ac_phases=phases, style=self.style, foreground=self.foreground,
+            optimize=self.optimize))
 
     def _show_result(self, result) -> None:
         message = f"Saved {result.output_path}"
@@ -467,3 +469,123 @@ class HelpDialog(QDialog):
                 QUrl(f"https://ishaan-kumar0.github.io/circuitgen/docs/{path}")
             ))
             layout.addWidget(button)
+
+class CustomizationDialog(QDialog):
+    """Edit the shared schematic appearance options for one editor."""
+
+    def __init__(self, parent, style: SchematicStyle, foreground: str | None = None,
+                 optimize: bool = False) -> None:
+        from PySide6.QtWidgets import QCheckBox, QDialogButtonBox, QFrame
+
+        super().__init__(parent)
+        self.setWindowTitle("Customization")
+        self.schematic_style = style
+        self.foreground = foreground
+        self.optimize = optimize
+        layout = QFormLayout(self)
+        def section(text: str, *, divider: bool = True) -> None:
+            if divider:
+                layout.addRow(QFrame())
+            heading = QLabel(text)
+            layout.addRow(heading)
+
+        section("BACKGROUND", divider=False)
+        self.background = QComboBox()
+        for label, mode in (("Transparent", "transparent"), ("White", "white"),
+                            ("Black", "black"), ("Custom", "custom")):
+            self.background.addItem(label, mode)
+        custom = style.background.startswith("#")
+        self.background.setCurrentIndex(self.background.findData("custom" if custom else style.background))
+        layout.addRow("Background mode", self.background)
+        custom_row, self.custom = self._color_row("Custom background color", style.background if custom else "#ffffff")
+        custom_row.setEnabled(custom)
+        self.background.currentIndexChanged.connect(
+            lambda: custom_row.setEnabled(self.background.currentData() == "custom")
+        )
+        layout.addRow("Custom background color", custom_row)
+
+        section("COLOR SETTINGS")
+        self.colors = {}
+        for name, label in (("foreground", "Base foreground"), ("component_color", "Component color"),
+                            ("wire_color", "Wire color"), ("text_color", "Text color")):
+            value = foreground if name == "foreground" else getattr(style, name)
+            row, self.colors[name] = self._color_row(label, value)
+            layout.addRow(label, row)
+
+        section("DISPLAY OPTIONS")
+        self.ids = QCheckBox("Show component IDs")
+        self.ids.setChecked(style.show_component_ids)
+        self.values = QCheckBox("Show component values")
+        self.values.setChecked(style.show_component_values)
+        self.optimize_layout = QCheckBox("Optimize layout")
+        self.optimize_layout.setChecked(optimize)
+        for checkbox in (self.ids, self.values, self.optimize_layout):
+            layout.addRow(checkbox)
+        self.error = QLabel()
+        self.error.setWordWrap(True)
+        layout.addRow(self.error)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Apply |
+                                   QDialogButtonBox.StandardButton.Cancel |
+                                   QDialogButtonBox.StandardButton.RestoreDefaults)
+        apply = buttons.button(QDialogButtonBox.StandardButton.Apply)
+        apply.setText("Apply && Render")
+        apply.clicked.connect(self._apply)
+        reset = buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults)
+        reset.setText("Reset Settings")
+        reset.clicked.connect(self._reset)
+        buttons.rejected.connect(self.reject)
+        layout.addRow(buttons)
+
+    def _color_row(self, label: str, value: str | None):
+        from PySide6.QtWidgets import QWidget
+
+        row = QWidget()
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(0, 0, 0, 0)
+        field = QLineEdit(value or "")
+        field.setAccessibleName(label)
+        field.setPlaceholderText("Default")
+        layout.addWidget(field, 1)
+        picker = QPushButton("Choose?")
+        picker.setAccessibleName(f"Choose {label.lower()}")
+        picker.clicked.connect(lambda: self._pick_color(field, label))
+        layout.addWidget(picker)
+        return row, field
+
+    def _pick_color(self, field: QLineEdit, label: str) -> None:
+        initial = QColor(field.text())
+        color = QColorDialog.getColor(initial if initial.isValid() else QColor("#000000"), self, label)
+        if color.isValid():
+            field.setText(color.name())
+
+    def _reset(self) -> None:
+        self.background.setCurrentIndex(0)
+        self.custom.setText("#ffffff")
+        for field in self.colors.values():
+            field.clear()
+        self.ids.setChecked(True)
+        self.values.setChecked(True)
+        self.optimize_layout.setChecked(False)
+        self.error.clear()
+
+    def _apply(self) -> None:
+        background = self.background.currentData()
+        colors = {name: field.text().strip() or None for name, field in self.colors.items()}
+        foreground = colors.pop("foreground")
+        try:
+            if foreground:
+                try:
+                    SchematicStyle(text_color=foreground)
+                except ValueError:
+                    raise ValueError("Base foreground must be a six-digit hex color, such as #336699.") from None
+            self.schematic_style = SchematicStyle(
+                background=self.custom.text().strip() if background == "custom" else background,
+                show_component_ids=self.ids.isChecked(), show_component_values=self.values.isChecked(),
+                **colors,
+            )
+        except ValueError as exc:
+            self.error.setText(str(exc))
+            return
+        self.foreground = foreground
+        self.optimize = self.optimize_layout.isChecked()
+        self.accept()
