@@ -530,11 +530,20 @@ class MicroPythonSimulator:
 
     def _make_tracer(self, stop_event: threading.Event, filename: str):
         counter = [0]
+        # Before Python 3.12 a loop written on one line, such as
+        # "while True: pass", produces no repeated line events, so line
+        # tracing alone can never interrupt it and the daemon thread
+        # spins forever. Opcode events still fire on those versions.
+        # They cost more per instruction, so newer versions keep the
+        # cheaper line-only tracing.
+        trace_opcodes = sys.version_info < (3, 12)
 
         def tracer(frame: Any, event: str, arg: Any):
             if frame.f_code.co_filename != filename:
                 return None
-            if event == "line":
+            if trace_opcodes:
+                frame.f_trace_opcodes = True
+            if event == "line" or (trace_opcodes and event == "opcode"):
                 counter[0] += 1
                 if counter[0] % 64 == 0 and stop_event.is_set():
                     raise _Stopped()
@@ -836,15 +845,19 @@ class MicroPythonSimulator:
                 while not dead.is_set() and not stop_event.is_set():
                     with sim._lock:
                         speed = sim._speed
-                    # Wake promptly on deinit or stop via short slices.
-                    waited = 0.0
-                    target = period_seconds / speed
-                    while waited < target:
-                        if dead.wait(min(0.02, target - waited)):
+                    # Wake promptly on deinit or stop via short slices,
+                    # but measure against a deadline: counting slices
+                    # stretches the period wherever a wait overshoots
+                    # its timeout, as Windows waits do.
+                    deadline = _time.monotonic() + period_seconds / speed
+                    while True:
+                        remaining = deadline - _time.monotonic()
+                        if remaining <= 0:
+                            break
+                        if dead.wait(min(0.02, remaining)):
                             return
                         if stop_event.is_set():
                             return
-                        waited += 0.02
                     if dead.is_set() or stop_event.is_set():
                         return
                     sys.settrace(sim._make_tracer(stop_event, sim._filename))

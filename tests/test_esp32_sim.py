@@ -317,6 +317,11 @@ def test_machine_misc_and_reset(sim):
 
 
 def test_ticks_advance_with_virtual_clock(sim):
+    # Run at speed 1 so scheduler delay is not multiplied into the
+    # virtual elapsed time. At the fixture speed of 20, a 100 ms
+    # overshoot on a loaded or coarse-timer platform (Windows waits
+    # round up to about 15 ms) would read as 2000 virtual ms.
+    sim.set_speed(1.0)
     output = run_to_finish(
         sim,
         "import time\n"
@@ -326,7 +331,7 @@ def test_ticks_advance_with_virtual_clock(sim):
         "print(time.ticks_add(10, 5), time.ticks_diff(5, 10))\n",
     )
     elapsed = int(output[-3])
-    assert 100 <= elapsed < 2000
+    assert 100 <= elapsed < 1000
     assert "15 -5" in output
 
 
@@ -345,7 +350,11 @@ def test_stop_interrupts_long_sleep(sim):
     "code",
     [
         "while True:\n    pass\n",
+        # One-line loops emit no repeated line events before Python
+        # 3.12, so stopping them needs opcode tracing there. Keep both
+        # the module-level and the in-function forms covered.
         "while True: pass\n",
+        "def spin():\n    while True: pass\nspin()\n",
         "x = 0\nwhile True:\n    x += 1\n",
     ],
 )
@@ -456,6 +465,10 @@ def test_timer_periodic_callback_fires(sim):
 
 
 def test_timer_one_shot_and_deinit(sim):
+    # Poll for the callback instead of sleeping a fixed virtual time:
+    # at speed 20 the 10 ms period and a 100 ms sleep are 0.5 ms and
+    # 5 ms of real waiting, both below the roughly 15 ms granularity
+    # of Windows waits, so their wake order is not guaranteed there.
     output = run_to_finish(
         sim,
         "from machine import Timer\n"
@@ -463,10 +476,16 @@ def test_timer_one_shot_and_deinit(sim):
         "fired = []\n"
         "Timer(1).init(period=10, mode=Timer.ONE_SHOT,\n"
         "              callback=lambda t: fired.append(1))\n"
+        "for _ in range(100):\n"
+        "    if fired:\n"
+        "        break\n"
+        "    time.sleep_ms(5)\n"
+        "print(len(fired))\n"
         "time.sleep_ms(100)\n"
         "print(len(fired))\n",
     )
-    assert "1" in output
+    # Fired once, and the one-shot timer did not fire again.
+    assert output.count("1") == 2
 
 
 def test_timer_callback_exception_goes_to_console(sim):
@@ -741,9 +760,13 @@ def test_pico_onboard_led_pin_name(pico_sim):
         "    time.sleep_ms(50)\n"
     )
     assert pico_sim.start(code)
-    assert wait_for(lambda: pico_sim.pin_state(25).value == 1)
+    # Wait for both pins: GP15 is set on the line after the onboard
+    # LED, so checking it as soon as GP25 lights races the thread.
+    assert wait_for(
+        lambda: pico_sim.pin_state(25).value == 1
+        and pico_sim.pin_state(15).value == 1
+    )
     assert pico_sim.pin_state(25).mode == "out"
-    assert pico_sim.pin_state(15).value == 1
     pico_sim.stop()
     assert pico_sim.join(2.0)
 
