@@ -59,9 +59,11 @@ From a source checkout, use `python -m pip install -e ".[desktop]"` instead. You
 
 The welcome window has six actions. **Generate** creates a draft netlist from a description and previews its schematic. **Edit** opens a JSON netlist and proposes changes for review. Both let you save a separate JSON file. Set the provider and model in **Settings** and use a saved CLI credential or the provider's API key environment variable. **Help** opens a window with documentation links.
 
-**Render** opens a JSON netlist and displays its schematic. **Validate** shows structure diagnostics and electrical rule findings. Both work offline.
+**Render** opens a JSON netlist in its own editor window and displays its schematic. **Validate** opens the editor with structure diagnostics and electrical rule findings. Both work offline. **File ? New netlist** and **Open?** open separate editor windows. Double-click the filename to choose a new name. Enter confirms and Escape cancels. A new name for a saved circuit becomes the suggested filename the next time you save.
 
-Click a file in **Recent Circuits**, or select it and press Enter, to reopen it directly in the workspace. The list is saved under the CircuitGen configuration directory. Right-click a file to remove it, or use **Clear list** to remove all entries. These actions only change the list. Use **Welcome** in the workspace to return to the start screen, and use **View** to switch between light and dark themes.
+Use the toolbar's **Save** menu or **File ? Save as?** to export a schematic, netlist, or bill of materials. **File ? Save** saves the current JSON netlist. **Customization** controls schematic colors, visibility, and layout optimization. The default preview displays black schematic elements on white in both themes. SVG, PNG, and PDF exports are transparent by default and honor explicit background and color choices. Use **Hide editor** in the Preview header to give the schematic the full workspace, then restore the editor from the same control.
+
+Click a file in **Recent Circuits**, or select it and press Enter, to reopen it directly in a separate editor. Use **Open** below the list to browse for another JSON netlist. The list is saved under the CircuitGen configuration directory. Right-click a file to remove it, or use **Clear list** to remove all entries. These actions only change the list. **Close window** returns to Welcome after the last editor closes. Use **View** to switch the app theme.
 
 Use `circuit` for the terminal interface or `import circuitgen` in Python. Both work with the standard install.
 
