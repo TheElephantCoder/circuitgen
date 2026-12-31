@@ -1,14 +1,14 @@
 ﻿"""Welcome action rows and recent circuit navigation."""
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu,
     QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
-from .iconography import IconMark, lucide_icon
+from .iconography import IconMark, set_lucide_icon
 from .theme import SPACE
 
 ACTIONS = (
@@ -47,7 +47,7 @@ class _Row(QPushButton):
         self.setAccessibleDescription(description)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(SPACE, SPACE // 2, SPACE, SPACE // 2)
+        layout.setContentsMargins(SPACE, 2, SPACE, 2)
         layout.setSpacing(12)
         self.mark = IconMark(icon, 18, 36 if description else 26)
         if description:
@@ -93,6 +93,7 @@ def _column(heading: str) -> tuple[QWidget, QVBoxLayout]:
 
 class Welcome(QWidget):
     action = Signal(str)
+    open_file = Signal()
     open_recent = Signal(object)
     remove_recent = Signal(object)
     clear_recents = Signal()
@@ -122,6 +123,8 @@ class Welcome(QWidget):
         self.list = QListWidget()
         self.list.setObjectName("welcomeRecents")
         self.list.setAccessibleName("Recent Circuits")
+        self.list.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
+        self.list.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.list.itemActivated.connect(self._open_item)
         self.list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -132,10 +135,16 @@ class Welcome(QWidget):
         body.addWidget(self.list, 1)
         body.addWidget(_divider())
         footer = QHBoxLayout()
-        footer.addWidget(_label("Recently opened", muted=True))
+        self.open = QPushButton("Open")
+        set_lucide_icon(self.open, "folder-open")
+        self.open.setProperty("variant", "welcomeRow")
+        self.open.clicked.connect(self.open_file)
+        footer.addWidget(self.open)
         footer.addStretch()
-        self.clear = QPushButton(lucide_icon("trash-2"), "Clear list")
+        self.clear = QPushButton("Clear list")
+        set_lucide_icon(self.clear, "trash-2")
         self.clear.setProperty("variant", "welcomeRow")
+        self.clear.setObjectName("clearRecents")
         self.clear.clicked.connect(self.clear_recents)
         footer.addWidget(self.clear)
         body.addLayout(footer)
@@ -144,18 +153,30 @@ class Welcome(QWidget):
 
     def refresh(self, entries: list[tuple[Path, str]]) -> None:
         self.list.clear()
-        for path, summary in entries:
+        for index, (path, summary) in enumerate(entries):
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.AccessibleTextRole, f"{path.name}: {summary}")
             item.setData(Qt.ItemDataRole.UserRole, str(path))
             item.setToolTip(str(path))
             row = _Row(path.name, summary, "file-json")
+            row.setObjectName("recentCircuitRow")
             row.setToolTip(str(path))
             row.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             row.clicked.connect(lambda checked=False, entry=item: self._open_item(entry))
-            item.setSizeHint(row.sizeHint())
+            entry = QWidget()
+            layout = QVBoxLayout(entry)
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(8)
+            row.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            if index == 0:
+                layout.addSpacing(6)
+            layout.addWidget(row)
+            if index + 1 < len(entries):
+                layout.addWidget(_divider())
+                layout.addSpacing(6)
+            item.setSizeHint(QSize(0, layout.sizeHint().height()))
             self.list.addItem(item)
-            self.list.setItemWidget(item, row)
+            self.list.setItemWidget(item, entry)
         self.list.setVisible(bool(entries))
         self.empty.setVisible(not entries)
         self.clear.setEnabled(bool(entries))
@@ -169,7 +190,8 @@ class Welcome(QWidget):
             return
         self.list.setCurrentItem(item)
         menu = QMenu(self)
-        remove = menu.addAction(lucide_icon("trash-2"), "Remove from recent circuits")
+        remove = menu.addAction("Remove from recent circuits")
+        set_lucide_icon(remove, "trash-2")
         if menu.exec(self.list.viewport().mapToGlobal(position)) == remove:
             self._remove_selected()
 
