@@ -35,14 +35,21 @@ class DesktopPreferencesStore:
     def load(self) -> DesktopPreferences:
         """Return saved preferences, falling back to defaults when unset or invalid."""
         appearance = self.settings.value(APPEARANCE_KEY, "", type=str)
-        if appearance == "light":
-            return DesktopPreferences(dark_theme=False)
-        # "dark", a missing key, and any corrupt or hand-edited value all
-        # resolve to the default dark theme rather than failing startup.
+        if appearance in ("dark", "light"):
+            return DesktopPreferences(dark_theme=appearance == "dark")
+        if self.settings.contains("darkTheme"):
+            # Theme choice saved by the desktop workspace before the
+            # settings window existed.
+            return DesktopPreferences(
+                dark_theme=self.settings.value("darkTheme", True, type=bool)
+            )
+        # A missing key and any corrupt or hand-edited value resolve to
+        # the default dark theme rather than failing startup.
         return DesktopPreferences(dark_theme=True)
 
     def save(self, preferences: DesktopPreferences) -> None:
         self.settings.setValue(APPEARANCE_KEY, "dark" if preferences.dark_theme else "light")
+        self.settings.setValue("darkTheme", preferences.dark_theme)
         self.settings.sync()
         if self.settings.status() != QSettings.Status.NoError:
             raise OSError("Could not save desktop preferences.")

@@ -5,6 +5,8 @@ from PySide6.QtGui import QColor, QIcon, QPalette
 from PySide6.QtWidgets import QApplication
 
 SPACE = 8
+
+
 def application_icon() -> QIcon:
     # Multi-size ICO converted from assets/icon-dark.svg.
     return QIcon(str(Path(__file__).with_name("circuitgen.ico")))
@@ -22,6 +24,8 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
     border, hover = ("#333333", "#242424") if dark else ("#dedede", "#ebebeb")
     primary, on_primary = ("#e5e5e5", "#111111") if dark else ("#292929", "#ffffff")
     primary_hover, primary_pressed = ("#ffffff", "#cccccc") if dark else ("#404040", "#111111")
+    stale = "#f5c078" if dark else "#91500d"
+    destructive = "#f09292" if dark else "#a32e35"
     app.setStyle("Fusion")
     palette = app.palette()
     for role, color in {
@@ -30,6 +34,7 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         QPalette.ColorRole.Base: background,
         QPalette.ColorRole.AlternateBase: surface,
         QPalette.ColorRole.Text: text,
+        QPalette.ColorRole.PlaceholderText: muted,
         QPalette.ColorRole.Button: surface,
         QPalette.ColorRole.ButtonText: text,
         QPalette.ColorRole.Highlight: primary,
@@ -57,6 +62,43 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
             border: 1px solid {border};
             border-radius: 6px;
         }}
+        QFrame#paneHeader {{
+            background: {surface}; border-top: 1px solid {border};
+            border-bottom: 1px solid {border};
+        }}
+        QFrame#statusDivider {{ background: {border}; }}
+        QFrame#checks {{ background: {surface}; border-top: 1px solid {border}; }}
+        QSplitter::handle {{ background: {border}; width: 3px; }}
+        QSplitter::handle:hover {{ background: {muted}; }}
+        QToolButton {{
+            background: transparent; border: 1px solid transparent;
+            border-radius: 4px; padding: 5px 9px;
+        }}
+        QToolButton:hover, QToolButton:checked {{ background: {hover}; }}
+        QToolButton:focus {{ border-color: {muted}; }}
+        QToolButton:disabled {{ color: {muted}; }}
+        QToolButton[variant="primary"] {{
+            background: {primary}; color: {on_primary}; font-weight: 600; padding: 6px 16px;
+        }}
+        QToolButton[variant="primary"]:hover {{ background: {primary_hover}; }}
+        QToolButton[variant="primary"]:disabled {{ background: {border}; color: {muted}; }}
+        QToolButton[variant="export"] {{
+            border-color: {border}; padding-right: 22px; font-weight: 600;
+        }}
+        QToolButton[variant="export"]::menu-indicator {{
+            subcontrol-origin: padding; subcontrol-position: right center; right: 7px;
+        }}
+        QMenu#exportMenu {{ padding: 6px; border-radius: 7px; }}
+        QMenu#exportMenu::item {{
+            padding: 8px 14px 8px 32px; border-radius: 4px;
+        }}
+        QMenu#exportMenu::separator {{
+            height: 1px; margin: 5px 6px; background: {border};
+        }}
+        QLabel#exportHeading, QLabel#settingsHeading {{
+            color: {muted}; font-size: 11px; font-weight: 600; padding: 5px 8px;
+        }}
+        QLabel#stale {{ color: {stale}; }}
         QLabel[muted="true"], QStatusBar {{ color: {muted}; }}
         QMenuBar {{ background: {surface}; border-bottom: 1px solid {border}; }}
         QMenuBar::item {{ padding: 6px 12px; }}
@@ -76,6 +118,18 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         }}
         QPushButton[variant="welcomeRow"]:hover,
         QPushButton[variant="welcomeRow"]:focus {{ background: {hover}; }}
+        QPushButton#clearRecents:hover:enabled {{ color: {destructive}; background: transparent; }}
+        QListWidget#welcomeRecents QScrollBar:vertical {{
+            background: transparent; width: 9px; margin: 0;
+        }}
+        QListWidget#welcomeRecents QScrollBar::handle:vertical {{
+            background: {border}; min-height: 24px; border-radius: 4px;
+        }}
+        QListWidget#welcomeRecents QScrollBar::handle:vertical:hover {{ background: {muted}; }}
+        QListWidget#welcomeRecents QScrollBar::add-line:vertical,
+        QListWidget#welcomeRecents QScrollBar::sub-line:vertical {{ height: 0; }}
+        QListWidget#welcomeRecents QScrollBar::add-page:vertical,
+        QListWidget#welcomeRecents QScrollBar::sub-page:vertical {{ background: transparent; }}
         QPushButton[variant="welcomeRow"]:disabled {{ color: {muted}; }}
         QPushButton[variant="secondary"] {{
             background: {surface}; color: {text}; border: 1px solid {border};

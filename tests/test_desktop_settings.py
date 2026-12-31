@@ -222,30 +222,26 @@ def test_window_applies_saved_theme_and_settings_dialog(qt_app, tmp_path):
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
-def test_window_render_uses_saved_schematic_style(qt_app, tmp_path, monkeypatch):
-    from pathlib import Path
-    from circuitgen.desktop.document import open_document
+def test_window_render_uses_saved_schematic_style(qt_app, tmp_path):
+    from circuitgen.desktop.preferences import DesktopPreferences
     from circuitgen.desktop.window import MainWindow
 
     ConfigService.save(AppConfig(background="white", show_component_ids=False))
-    calls = []
-    monkeypatch.setattr(
-        "circuitgen.desktop.window.render",
-        lambda netlist, style=None: calls.append(style) or "<svg/>",
-    )
     window = MainWindow()
     try:
-        example = Path(__file__).resolve().parents[1] / "examples" / "led.json"
-        window.document = open_document(example)
-        started = []
-        monkeypatch.setattr(window.tasks, "start", lambda operation: started.append(operation) or True)
-        window._render_current()
-        assert started[0]() == "<svg/>"
-        assert calls[0].background == "white"
-        assert calls[0].show_component_ids is False
+        # A new window renders with the schematic style saved in Settings;
+        # the per-editor Customization dialog can still override it.
+        assert window.schematic_style.background == "white"
+        assert window.schematic_style.show_component_ids is False
+
+        config = AppConfig(background="black", show_component_ids=True)
+        window._apply_preferences(config, DesktopPreferences())
+        assert window.schematic_style.background == "black"
+        assert window.schematic_style.show_component_ids is True
     finally:
         from PySide6.QtCore import QCoreApplication, QEvent
 
+        window._set_dark_theme(True)
         window.close()
         window.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
