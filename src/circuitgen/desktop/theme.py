@@ -174,7 +174,6 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
             background: {surface}; color: {text};
             border: 1px solid {border}; border-radius: 4px; padding: 4px 8px;
         }}
-    """)
         QDialog#generationDialog {{ background: {background}; color: {text}; }}
         QDialog#generationDialog QLabel#generationHeading {{ color: {text}; }}
         QDialog#generationDialog QLabel#generationDescription,
@@ -219,3 +218,4 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         QDialog#generationDialog QPushButton[variant="primary"]:focus {{
             border: 1px solid {muted};
         }}
+    """)

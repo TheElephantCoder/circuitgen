@@ -18,7 +18,8 @@ from PySide6.QtWidgets import (
     QMessageBox, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .dialogs import CustomizationDialog, HelpDialog, OperationDialog, SchematicDialog, SettingsDialog
+from .ai_workflows import AIEditPanel, GenerationDialog
+from .dialogs import CustomizationDialog, HelpDialog, SchematicDialog, SettingsDialog
 from .editor import EditorWindow
 from .editor_model import EditorModel
 from .exports import EXPORT_GROUPS, export_source
@@ -422,7 +423,7 @@ class MainWindow(QMainWindow):
         if action == "Design":
             self.open_visual_editor()
         elif action == "Generate":
-            self._show_dialog(action, lambda: OperationDialog(self))
+            self._show_dialog(action, lambda: self._create_generation_dialog())
         elif action == "Settings":
             self._show_dialog(action, lambda: SettingsDialog(self))
         elif action == "Help":
