@@ -56,6 +56,11 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         }}
         QFrame#statusDivider {{ background: {border}; }}
         QFrame#checks {{ background: {surface}; border-top: 1px solid {border}; }}
+        QFrame#aiEditPanel {{ background: {surface}; border-bottom: 1px solid {border}; }}
+        QTextBrowser#aiProposalDiff {{
+            background: {background}; color: {text}; border: 1px solid {border};
+            border-radius: 4px; padding: 6px; font-family: Consolas, monospace;
+        }}
         QSplitter::handle {{ background: {border}; width: 3px; }}
         QSplitter::handle:hover {{ background: {muted}; }}
         QToolButton {{
