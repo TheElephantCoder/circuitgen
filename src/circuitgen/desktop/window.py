@@ -67,6 +67,10 @@ class MainWindow(QMainWindow):
         self.welcome_page = self._welcome_page()
         self.pages.addWidget(self.welcome_page)
         self._build_workspace()
+        self.ai_panel = AIEditPanel(self)
+        self.workspace.ai_panel_layout.addWidget(self.ai_panel)
+        self.workspace.ai_edit_action.triggered.connect(self._toggle_ai_panel)
+        self.ai_panel.provider_settings_requested.connect(self._open_provider_settings)
         self._set_dark_theme(welcome_window.dark_theme if welcome_window else
                              self.recents.settings.value("darkTheme", True, type=bool))
         version = QLabel(f"v{__version__}")
@@ -197,6 +201,8 @@ class MainWindow(QMainWindow):
         self.customize_action = self.workspace.addAction("Customization")
         self.customize_action.triggered.connect(self._customize)
         bar.addWidget(tool(self.customize_action, icon="sliders-horizontal"))
+        self.workspace.ai_edit_button = tool(self.workspace.ai_edit_action, "AI Edit", icon="sparkles")
+        bar.addWidget(self.workspace.ai_edit_button)
         self.export_menu = QMenu(self)
         self.export_menu.setObjectName("exportMenu")
         self.export_menu.setMinimumWidth(264)
@@ -288,6 +294,8 @@ class MainWindow(QMainWindow):
         self.logo.setPixmap(icon.pixmap(24, 24))
         self.workspace.editor.set_dark(dark)
         self.workspace.diagnostics.set_dark(dark)
+        if hasattr(self, "ai_panel"):
+            self.ai_panel.set_dark(dark)
         refresh_lucide_icons(self)
 
     def _new_editor_window(self) -> MainWindow:
@@ -298,10 +306,11 @@ class MainWindow(QMainWindow):
         return editor
 
     @Slot()
-    def create_editor(self) -> None:
+    def create_editor(self) -> MainWindow:
         editor = self._new_editor_window()
         editor.new_document()
         editor._show_editor_window()
+        return editor
 
     def open_editor(self, path: Path, *, action: str = "Open") -> bool:
         editor = self._new_editor_window()
@@ -344,7 +353,7 @@ class MainWindow(QMainWindow):
             editor.close()
         root.close()
 
-    def _show_dialog(self, key: str, factory) -> None:
+    def _show_dialog(self, key: str, factory) -> QDialog | None:
         dialog = self.dialogs.get(key)
         if dialog is None:
             dialog = factory()
@@ -353,6 +362,7 @@ class MainWindow(QMainWindow):
         dialog.show()
         dialog.raise_()
         dialog.activateWindow()
+        return dialog
 
     def _dialog_finished(self, key: str, dialog: QDialog, result: int) -> None:
         self.dialogs.pop(key, None)
@@ -361,15 +371,42 @@ class MainWindow(QMainWindow):
     @Slot(str)
     def _welcome_action(self, action: str) -> None:
         if action == "Generate":
-            self._show_dialog(action, lambda: OperationDialog(self))
+            self._show_dialog(action, lambda: self._create_generation_dialog())
         elif action == "Settings":
             self._show_dialog(action, lambda: SettingsDialog(self))
         elif action == "Help":
             self._show_dialog(action, lambda: HelpDialog(self))
-        elif action == "Edit" and action in self.dialogs:
-            self._show_dialog(action, lambda: self.dialogs[action])
         else:
             self._choose_file(action)
+
+    def _create_generation_dialog(self) -> GenerationDialog:
+        dialog = GenerationDialog(self)
+        dialog.generated.connect(self._open_generated_document)
+        dialog.provider_settings_requested.connect(self._open_provider_settings)
+        return dialog
+
+    @Slot(object)
+    def _open_generated_document(self, document: Document) -> None:
+        editor = self.create_editor()
+        editor._activate(document, unsaved=True)
+        installed = editor.workspace.show_results(document, expand=False)
+        editor.document = installed
+        editor.workspace.editor.document().setModified(True)
+        editor._update_title()
+        editor._update_workspace_summary(installed, "Generated circuit is ready. Save to keep it.")
+
+    def _open_provider_settings(self, owner) -> None:
+        dialog = self._show_dialog("Settings", lambda: SettingsDialog(self))
+        if dialog is not None:
+            dialog.finished.connect(owner.refresh_provider)
+
+    @Slot(bool)
+    def _toggle_ai_panel(self, visible: bool) -> None:
+        self.workspace.ai_panel_slot.setVisible(visible)
+        if visible:
+            self.ai_panel.refresh_provider()
+            if not self.workspace.editor.isReadOnly():
+                self.ai_panel.instruction.setFocus()
 
     @Slot()
     def choose_file(self) -> None:
@@ -543,7 +580,9 @@ class MainWindow(QMainWindow):
         self._update_title()
         self._cancel_name()
 
-    def _activate(self, document: Document | None) -> None:
+    def _activate(self, document: Document | None, *, unsaved: bool = False) -> None:
+        self.workspace.ai_edit_action.setChecked(False)
+        self.ai_panel.reset_for_document()
         self.document = document
         self._draft_name = document.path.name if document and document.path else "untitled.json"
         self._renamed = False
@@ -552,8 +591,9 @@ class MainWindow(QMainWindow):
             self.pages.setCurrentWidget(self.workspace)
             self.resize(max(1100, self.width()), max(700, self.height()))
         source = document.source if document else format_json({"components": [], "nets": []})
-        self._saved_source = source if document else None
+        self._saved_source = source if document and not unsaved else None
         self.workspace.reset(source)
+        self.workspace.editor.document().setModified(unsaved)
         self.summary.clear()
         self.status_divider.hide()
         self._update_title()
@@ -696,6 +736,24 @@ class MainWindow(QMainWindow):
         self.optimize = optimize
         self.check(draw=True)
 
+    def _update_workspace_summary(self, document: Document, message: str) -> None:
+        model = document.validation.model
+        if model is not None:
+            self.summary.setText(f"{len(model.components)} components, {len(model.nets)} nets")
+            self.status_divider.show()
+        report = document.validation.electrical_report
+        if report is not None:
+            message += (f"  |  ERC: {len(report.errors)} errors, "
+                        f"{len(report.warnings)} warnings")
+        self.statusBar().showMessage(message)
+
+    def _accept_ai_document(self, document: Document) -> None:
+        self.document = document
+        self.workspace.show_results(document, expand=False)
+        self.workspace.editor.document().setModified(True)
+        self._update_title()
+        self._update_workspace_summary(document, "AI edit applied; unsaved changes")
+
     @Slot(object)
     def _show_document(self, document: Document | Path) -> None:
         if isinstance(document, Path):
@@ -756,7 +814,8 @@ class MainWindow(QMainWindow):
             except (OSError, RuntimeError) as exc:
                 self.statusBar().showMessage(str(exc))
         if opening and self._file_action == "Edit":
-            self._show_dialog("Edit", lambda: OperationDialog(self, source=document.path))
+            self.workspace.ai_edit_action.setChecked(True)
+            self.ai_panel.instruction.setFocus()
 
     @Slot(str)
     def _show_error(self, message: str) -> None:
@@ -780,12 +839,17 @@ class MainWindow(QMainWindow):
                        self.editor_menu_separator, self.editor_view_separator,
                        self.wrap_action,
                        self.workspace.hide_editor, self.workspace.zoom_in,
-                       self.workspace.zoom_out, self.workspace.fit, self.circuit_menu.menuAction()):
+                       self.workspace.zoom_out, self.workspace.fit, self.workspace.ai_edit_action,
+                       self.circuit_menu.menuAction()):
             action.setVisible(active)
         self.workspace.hide_editor.setEnabled(active)
         if not busy and self._opening_window:
             QTimer.singleShot(0, self.close)
         self.customize_action.setEnabled(active and not busy)
+        ai_busy = getattr(getattr(self, "ai_panel", None), "tasks", None)
+        self.workspace.ai_edit_action.setEnabled(active and not busy and not (ai_busy and ai_busy.busy))
+        if hasattr(self, "ai_panel"):
+            self.ai_panel._sync_undo()
         self.export_button.setEnabled(active and not busy)
         self.workspace.editor.setReadOnly(busy and self._job in ("open", "save"))
         if busy:

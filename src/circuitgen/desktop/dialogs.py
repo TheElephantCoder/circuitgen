@@ -1,8 +1,6 @@
 ﻿"""Focused desktop dialogs backed by the existing CircuitGen workflows."""
 from dataclasses import replace
 from functools import partial
-from pathlib import Path
-
 from PySide6.QtCore import QByteArray, Qt, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
@@ -16,7 +14,6 @@ from circuitgen import (
     CircuitError, SchematicStyle, bom, edit, export_netlist, list_providers, load_netlist,
 )
 from circuitgen.ai import PROVIDER_DISPLAY_NAMES
-from circuitgen._netlist_json import format_json
 from circuitgen.tui.services.config import ConfigService
 from circuitgen.tui.services.credentials import CredentialService, InsecureBackendError
 from circuitgen.tui.services.models import ModelService, ProviderError
