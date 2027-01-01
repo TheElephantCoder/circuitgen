@@ -141,8 +141,8 @@ def test_welcome_actions(qt_app, monkeypatch):
     from circuitgen.desktop.dialogs import HelpDialog, OperationDialog
     from circuitgen.desktop.settings import SettingsDialog
     from circuitgen.desktop.window import MainWindow
-    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(EXAMPLE), ""))
 
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: (str(EXAMPLE), ""))
     window = MainWindow()
     window.show()
     try:
