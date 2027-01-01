@@ -424,7 +424,7 @@ class MainWindow(QMainWindow):
         editor._update_workspace_summary(installed, "Generated circuit is ready. Save to keep it.")
 
 def _open_provider_settings(self, owner) -> None:
-                dialog = self._show_dialog(
+        dialog = self._show_dialog(
             "Provider settings", lambda: ProviderSettingsDialog(self)
         )
         if dialog is not None:
