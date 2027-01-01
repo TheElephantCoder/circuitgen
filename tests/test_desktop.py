@@ -137,7 +137,7 @@ def opened_editor(welcome):
 
 
 def test_welcome_actions(qt_app, monkeypatch):
-            from PySide6.QtWidgets import QFileDialog
+    from PySide6.QtWidgets import QFileDialog
     from circuitgen.desktop.ai_workflows import GenerationDialog
     from circuitgen.desktop.dialogs import HelpDialog
     from circuitgen.desktop.settings import SettingsDialog
