@@ -57,9 +57,10 @@ CircuitGen generates circuit schematics from text descriptions or JSON
 netlists. The desktop application opens on a welcome window with six
 actions:
 
-- **Generate** creates a draft netlist from a description and previews its
-  schematic.
-- **Edit** opens a JSON netlist and proposes AI changes for your review.
+- **Generate** opens a description form, then opens the generated circuit
+  unsaved in the regular editor and preview.
+- **Edit** opens a JSON netlist in the workspace with the AI Edit panel
+  expanded, ready to propose a change for your review.
 - **Render** opens a JSON netlist and displays its schematic.
 - **Validate** shows structure diagnostics and electrical rule findings.
 - **Settings** selects the AI provider and model used by Generate and Edit.
@@ -90,20 +91,24 @@ You can also launch it with `python -m circuitgen.desktop`.
         body="""\
 **Generate** turns a written description into a draft netlist. Describe the
 components and how they connect, for example "A 9 V battery connected in
-series with a 360 Ω resistor and a red LED", then choose **Generate**.
-Review the proposed JSON netlist before saving it, and use **Preview
-schematic** to see the drawing.
+series with a 360 Ω resistor and a red LED", then choose **Generate
+circuit**. The generated circuit opens unsaved in the regular editor and
+preview; save it to keep it.
 
-**Edit** opens an existing JSON netlist. Describe the change you want, such
-as "Change R1 to 2.2 kOhm", then choose **Propose edit**. The proposal shows
-the updated netlist and a summary of the changes; nothing is written until
-you save, and saving asks for a different file so the original netlist is
-preserved.
+**Edit** opens an existing JSON netlist in the workspace with the AI Edit
+panel expanded. Describe the change you want, such as "Change R1 to
+2.2 kOhm", then choose **Propose edit**. Review the change summary and the
+proposed preview, then choose **Apply changes** or **Reject**. The original
+netlist stays in place until you apply a proposal, and accepted edits
+remain unsaved until you save. **Undo AI edit** is available while the
+netlist still matches the accepted proposal.
 
-Both actions use the provider and model chosen in **Settings**. The key
-comes from a saved CLI credential or the provider's API key environment
-variable. If no provider or model is selected, CircuitGen asks you to
-choose one in Settings first.
+Both actions use the provider and model chosen in **Settings**. Desktop
+and the interactive CLI share provider and model preferences and
+credentials stored in the operating system credential store. Desktop can
+also use a session-only key in the current Desktop process, or read the
+provider's API key environment variable. If no provider or model is
+selected, CircuitGen asks you to choose one in Settings first.
 
 AI output is a draft: structural validation and electrical checks run
 locally on every proposal, but you should still check the values and
@@ -219,10 +224,10 @@ part's physical package pinout, voltage levels, or electrical ratings.
         keywords=("export", "svg", "png", "pdf", "kicad", "spice", "save",
                   "download", "format"),
         body="""\
-In the desktop application, **Generate** and **Edit** save the reviewed
-netlist as a JSON file, and **Preview schematic** / **Schematic** show the
-drawing. Keep the JSON file: it is the editable source CircuitGen can
-reload.
+In the desktop application, a generated circuit opens unsaved in the
+editor, and an accepted edit stays unsaved until you save it. Use the
+**Save** menu to write the netlist as a JSON file or export the schematic.
+Keep the JSON file: it is the editable source CircuitGen can reload.
 
 CircuitGen supports six export formats overall. The remaining formats are
 produced from the command line, the Python API, or the web Playground:
@@ -316,8 +321,9 @@ dependencies with `python -m pip install "circuitgen[desktop]"`, then run
 
 **Generate or Edit asks for a provider and model.** Open **Settings**,
 choose a provider, enter a model available to your account, and make sure
-a key is saved through the CLI or set in the provider's API key
-environment variable. Rendering and validating do not need a key.
+a key is saved in the operating system credential store, entered for this
+session only, or set in the provider's API key environment variable.
+Rendering and validating do not need a key.
 
 **A netlist will not open.** The status bar shows the error and the
 previously open document is kept. Common causes are invalid JSON, a
