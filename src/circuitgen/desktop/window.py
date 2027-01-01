@@ -345,7 +345,7 @@ class MainWindow(QMainWindow):
     def _quit(self) -> None:
         root = self.welcome_window or self
         if root.tasks.busy or any(
-            window.tasks.busy or window.ai_panel.tasks.busy or any(isinstance(dialog, GenerationDialog) and dialog.tasks.busy
+            window.tasks.busy or window.ai_panel.tasks.busy or any(isinstance(dialog, (BomDialog, GenerationDialog)) and dialog.tasks.busy
                                      for dialog in window.dialogs.values())
             for window in (root, *root.editors)
         ):
@@ -428,8 +428,33 @@ class MainWindow(QMainWindow):
             self._show_dialog(action, lambda: SettingsDialog(self))
         elif action == "Help":
             self._show_dialog(action, lambda: HelpDialog(self))
+        elif action in ("Render", "Validate"):
+            key = f"{action} input"
+            self._show_dialog(key, lambda: self._create_json_input_choice(action))
         else:
             self._choose_file(action)
+
+    def _create_json_input_choice(self, action: str) -> JsonInputChoiceDialog:
+        dialog = JsonInputChoiceDialog(self, action)
+        dialog.open_file_requested.connect(partial(self._choose_file, action))
+        dialog.paste_requested.connect(partial(self._show_json_input, action))
+        return dialog
+
+    def _show_json_input(self, action: str) -> None:
+        self._show_dialog(f"{action} JSON", lambda: self._create_json_input(action))
+
+    def _create_json_input(self, action: str) -> JsonInputDialog:
+        dialog = JsonInputDialog(self, action)
+        dialog.source_submitted.connect(partial(self._open_pasted_json, action))
+        return dialog
+
+    def _open_pasted_json(self, action: str, source: str) -> None:
+        editor = self.create_editor()
+        editor.workspace.editor.setPlainText(editor_text(source))
+        editor.workspace.editor.document().setModified(True)
+        editor._saved_source = None
+        editor._update_title()
+        editor.check(draw=action == "Render")
 
     def _create_generation_dialog(self) -> GenerationDialog:
         dialog = GenerationDialog(self)
@@ -665,6 +690,13 @@ class MainWindow(QMainWindow):
     def _export(self, name: str, suffix: str) -> None:
         if self.tasks.busy:
             return
+        if name in ("bom-csv", "bom-json"):
+            if self.pages.currentWidget() == self.workspace:
+                self._show_dialog("BOM", lambda: BomDialog(
+                    self, suffix, lambda: (self.path, self.workspace.editor.source()),
+                    self._draft_name,
+                ))
+            return
         if name == "json":
             self.save(as_new=True)
             return
@@ -702,8 +734,6 @@ class MainWindow(QMainWindow):
                 phases[part.cid] = phase
             spice = SpiceOptions(reference_net=reference, ac_phase_degrees=phases)
         stem = Path(self._draft_name).stem
-        if name.startswith("bom-"):
-            stem += "-bom"
         dialog = QFileDialog(self, "Save export", f"{stem}.{suffix}", f"{suffix.upper()} files (*.{suffix})")
         dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setDefaultSuffix(suffix)
@@ -778,7 +808,8 @@ class MainWindow(QMainWindow):
             self._show_error("Netlist changed during the check. Run it again.")
             return
 
-        expand = job == "validate" or (opening and self._file_action == "Validate")
+        expand = (job == "validate" or (opening and self._file_action == "Validate")
+                  or not document.validation.valid)
         document = self.workspace.show_results(document, expand=expand)
         if not document.validation.valid:
             self._show_error("Structure invalid  |  ERC skipped. Fix the netlist errors before saving or rendering.")
@@ -844,7 +875,8 @@ class MainWindow(QMainWindow):
                        self.editor_menu_separator, self.editor_view_separator,
                        self.wrap_action,
                        self.workspace.hide_editor, self.workspace.zoom_in,
-                       self.workspace.zoom_out, self.workspace.fit, self.workspace.ai_edit_action,
+                       self.workspace.zoom_out, self.workspace.zoom_reset, self.workspace.fit,
+                       self.workspace.ai_edit_action,
                        self.circuit_menu.menuAction()):
             action.setVisible(active)
         self.workspace.hide_editor.setEnabled(active)
@@ -879,7 +911,7 @@ class MainWindow(QMainWindow):
         return choice == buttons.Discard
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self.tasks.busy or self.ai_panel.tasks.busy or any(isinstance(dialog, GenerationDialog) and dialog.tasks.busy
+        if self.tasks.busy or self.ai_panel.tasks.busy or any(isinstance(dialog, (BomDialog, GenerationDialog)) and dialog.tasks.busy
                                   for dialog in self.dialogs.values()):
             self.statusBar().showMessage("Wait for the current operation to finish before closing.")
             event.ignore()
