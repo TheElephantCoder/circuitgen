@@ -19,7 +19,7 @@ from .iconography import set_lucide_icon
 from .tasks import TaskRunner
 
 __all__ = [
-        "CustomizationDialog", "HelpDialog", "SchematicDialog", "SettingsDialog",
+    "CustomizationDialog", "HelpDialog", "SchematicDialog", "SettingsDialog",
 ]
 
 
