@@ -18,9 +18,9 @@ from PySide6.QtWidgets import (
     QMessageBox, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
+from .ai_workflows import AIEditPanel, GenerationDialog
 from .dialogs import (
-    BomDialog, CustomizationDialog, ExportDialog, HelpDialog, OperationDialog,
-    SchematicDialog, SettingsDialog,
+    BomDialog, CustomizationDialog, ExportDialog, HelpDialog, SchematicDialog, SettingsDialog,
 )
 from .exports import EXPORT_GROUPS, export_source
 from .iconography import IconMark, refresh_lucide_icons, set_lucide_icon
@@ -339,8 +339,8 @@ class MainWindow(QMainWindow):
     def _quit(self) -> None:
         root = self.welcome_window or self
         if root.tasks.busy or any(
-            window.tasks.busy or any(isinstance(dialog, (OperationDialog, ExportDialog))
-                                     and dialog.tasks.busy
+            window.tasks.busy or window.ai_panel.tasks.busy or any(
+                isinstance(dialog, (GenerationDialog, ExportDialog)) and dialog.tasks.busy
                                      for dialog in window.dialogs.values())
             for window in (root, *root.editors)
         ):
@@ -874,8 +874,8 @@ class MainWindow(QMainWindow):
         return choice == buttons.Discard
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        if self.tasks.busy or any(isinstance(dialog, (OperationDialog, ExportDialog))
-                                  and dialog.tasks.busy
+        if self.tasks.busy or self.ai_panel.tasks.busy or any(
+            isinstance(dialog, (GenerationDialog, ExportDialog)) and dialog.tasks.busy
                                   for dialog in self.dialogs.values()):
             self.statusBar().showMessage("Wait for the current operation to finish before closing.")
             event.ignore()
