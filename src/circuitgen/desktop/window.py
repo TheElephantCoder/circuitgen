@@ -384,7 +384,7 @@ class MainWindow(QMainWindow):
         self._show_dialog("Help", lambda: HelpDialog(self))
         if topic_id is not None:
             self.dialogs["Help"].select_topic(topic_id)
-            
+
     def _create_generation_dialog(self) -> GenerationDialog:
         dialog = GenerationDialog(self)
         dialog.generated.connect(self._open_generated_document)
