@@ -373,7 +373,9 @@ class MainWindow(QMainWindow):
             self._show_dialog(action, lambda: SettingsDialog(self))
         elif action == "Help":
             self._show_dialog(action, lambda: HelpDialog(self))
-        elif action in ("Render", "Validate"):
+        elif action == "New Circuit":
+            self.create_editor()
+        elif action in ("Open", "Render", "Validate"):
             key = f"{action} input"
             self._show_dialog(key, lambda: self._create_json_input_choice(action))
         else:
@@ -399,7 +401,7 @@ class MainWindow(QMainWindow):
         editor.workspace.editor.document().setModified(True)
         editor._saved_source = None
         editor._update_title()
-        editor.check(draw=action == "Render")
+        editor.check(draw=action != "Validate")
 
     def _create_generation_dialog(self) -> GenerationDialog:
         dialog = GenerationDialog(self)

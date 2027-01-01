@@ -223,8 +223,11 @@ def test_welcome_actions(qt_app, monkeypatch):
             for candidate in qt_app.topLevelWidgets() if isinstance(candidate, type(window))
         ))
 
-        for action in ("Validate", "Render"):
-            window.welcome.action.emit(action)
+        for action in ("Validate", "Render", "Open"):
+            if action == "Open":
+                window.welcome.open_netlist.click()
+            else:
+                window.welcome.action.emit(action)
             choice = window.dialogs[f"{action} input"]
             assert choice.open_file.isVisible() and choice.paste_json.isVisible()
             choice.open_file.click()
@@ -243,7 +246,39 @@ def test_welcome_actions(qt_app, monkeypatch):
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
-@pytest.mark.parametrize("action", ["Render", "Validate"])
+def test_welcome_new_circuit_and_open_cancellation(qt_app, monkeypatch):
+    import json
+
+    from PySide6.QtWidgets import QFileDialog
+    from circuitgen.desktop.window import MainWindow
+
+    window = MainWindow()
+    window.show()
+    try:
+        monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args: ("", ""))
+        window.welcome.open_netlist.click()
+        window.dialogs["Open input"].reject()
+        window.welcome.open_netlist.click()
+        window.dialogs["Open input"].open_file.click()
+        window.welcome.open_netlist.click()
+        window.dialogs["Open input"].paste_json.click()
+        window.dialogs["Open JSON"].reject()
+        assert not window.editors
+        assert window.welcome.isVisible()
+
+        window.welcome.new_circuit.click()
+        editor = opened_editor(window)
+        assert editor.path is None
+        assert editor.document is None
+        assert json.loads(editor.workspace.editor.source()) == {"components": [], "nets": []}
+        assert editor.workspace.preview.source is None
+        assert "Checks pending" in editor.workspace.diagnostics.toggle.text()
+        assert editor.close()
+    finally:
+        window.close()
+
+
+@pytest.mark.parametrize("action", ["Render", "Validate", "Open"])
 def test_welcome_paste_json_uses_workspace_and_clipboard(qt_app, action):
     from PySide6.QtWidgets import QApplication
     from circuitgen.desktop.dialogs import JsonInputDialog
@@ -253,7 +288,10 @@ def test_welcome_paste_json_uses_workspace_and_clipboard(qt_app, action):
     window = MainWindow()
     window.show()
     try:
-        window.welcome.action.emit(action)
+        if action == "Open":
+            window.welcome.open_netlist.click()
+        else:
+            window.welcome.action.emit(action)
         choice = window.dialogs[f"{action} input"]
         choice.paste_json.click()
         dialog = window.dialogs[f"{action} JSON"]
@@ -273,7 +311,7 @@ def test_welcome_paste_json_uses_workspace_and_clipboard(qt_app, action):
         assert editor.workspace.editor.document().isModified()
         assert editor.workspace.editor.source() == source
         assert editor.document is not None and editor.document.validation.valid
-        if action == "Render":
+        if action != "Validate":
             assert editor.document.svg
             assert editor.workspace.preview.source == source
         else:
@@ -289,7 +327,7 @@ def test_welcome_paste_json_uses_workspace_and_clipboard(qt_app, action):
         QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
 
-@pytest.mark.parametrize("action", ["Render", "Validate"])
+@pytest.mark.parametrize("action", ["Render", "Validate", "Open"])
 def test_pasted_malformed_json_stays_editable_in_workspace(qt_app, action):
     from circuitgen.desktop.window import MainWindow
 

@@ -253,7 +253,7 @@ class JsonInputChoiceDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 20)
         layout.setSpacing(10)
-        heading = QLabel(f"{operation} a circuit")
+        heading = QLabel("Open a netlist" if operation == "Open" else f"{operation} a circuit")
         heading.setObjectName("dialogHeading")
         font = heading.font()
         font.setPointSizeF(font.pointSizeF() + 2)
@@ -312,7 +312,7 @@ class JsonInputDialog(QDialog):
         layout.setContentsMargins(28, 24, 28, 20)
         layout.setSpacing(0)
 
-        heading = QLabel(f"{operation} a circuit")
+        heading = QLabel("Open a netlist" if operation == "Open" else f"{operation} a circuit")
         heading.setObjectName("dialogHeading")
         font = heading.font()
         font.setPointSizeF(font.pointSizeF() + 2)
@@ -321,7 +321,7 @@ class JsonInputDialog(QDialog):
         layout.addWidget(heading)
         description = QLabel(
             "Paste or enter a JSON netlist. CircuitGen will "
-            + ("render the schematic and run electrical checks." if operation == "Render"
+            + ("render the schematic and run electrical checks." if operation != "Validate"
                else "check the structure and electrical connections.")
         )
         description.setProperty("muted", True)
