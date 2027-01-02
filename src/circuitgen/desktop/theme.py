@@ -202,6 +202,17 @@ def apply_theme(app: QApplication, *, dark: bool = True) -> None:
         QPushButton[variant="welcomePrimary"]:focus, QPushButton[variant="welcomeSecondary"]:focus {{
             border: 2px solid {muted};
         }}
+        QPushButton#exampleCard {{ text-align: left; }}
+        QListWidget#helpTopics {{
+            background: {surface}; border: 1px solid {border};
+            border-radius: 6px; padding: 4px;
+        }}
+        QListWidget#helpTopics::item {{ padding: 6px 8px; border-radius: 4px; }}
+        QListWidget#helpTopics::item:selected {{ background: {hover}; color: {text}; }}
+        QTextBrowser#helpContent {{
+            background: {surface}; border: 1px solid {border};
+            border-radius: 6px; padding: 8px;
+        }}
         QPushButton[variant="welcomeRow"] {{
             background: transparent; color: {text}; border: none;
             border-radius: 5px; padding: 5px 8px;
